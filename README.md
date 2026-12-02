@@ -35,9 +35,15 @@ An independent Android utility for Google Pixel devices that lets you temporaril
   <a href="https://github.com/villena/topupbattery/releases">
     <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" height="48" alt="Get it on GitHub" />
   </a>
-  <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="48" alt="Get it on Google Play (Coming soon)" />
-  <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="48" alt="Get it on F-Droid (Coming soon)" />
-  <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="48" alt="Get it on Obtainium (Coming soon)" />
+  <a href="#">
+    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="48" alt="Get it on Google Play (Coming soon)" />
+  </a>
+  <a href="#">
+    <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="48" alt="Get it on F-Droid (Coming soon)" />
+  </a>
+  <a href="#">
+    <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="48" alt="Get it on Obtainium (Coming soon)" />
+  </a>
   <br />
   <sub>Google Play, F-Droid &amp; Obtainium — Coming soon</sub>
 </p>
