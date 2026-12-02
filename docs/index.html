@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopUp Battery for Pixel</title>
+  <meta name="description" content="Temporarily charge your Google Pixel to 100% for 24 hours, then automatically return to the 80% charging limit." />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --text: #111827;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #3ee67a;
+      --accent-dark: #16a34a;
+      --accent-soft: #dcfce7;
+      --accent-text: #14532d;
+      --battery-empty: #cbd5e1;
+      --battery-80: #475569;
+      --code-bg: #0f172a;
+      --code-text: #e2e8f0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1116;
+        --surface: #121a21;
+        --surface-alt: #18232c;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #22303c;
+        --accent: #3ee67a;
+        --accent-dark: #3ee67a;
+        --accent-soft: #143321;
+        --accent-text: #bbf7d0;
+        --battery-empty: #94a3b8;
+        --battery-80: #475569;
+        --code-bg: #090d10;
+        --code-text: #e2e8f0;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .topbar-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .topbar-sub {
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.9rem;
+    }
+
+    .topbar-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .topbar-nav a:hover { color: var(--text); }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 28px;
+      align-items: center;
+      padding: 24px 0 40px;
+    }
+
+    .hero-visual {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      font-size: clamp(2.2rem, 4.5vw, 3rem);
+      margin-bottom: 24px;
+    }
+
+    .brand-main {
+      font-size: 1em;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 0.5714em;
+      font-weight: 300;
+      color: var(--text);
+      margin-top: -0.12em;
+      margin-right: 0.875em;
+      line-height: 1;
+    }
+
+    .hero-tagline {
+      color: var(--text-muted);
+      font-size: 1.08rem;
+      max-width: 480px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-tagline { margin-left: auto; margin-right: auto; }
+    }
+
+    .store-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+    }
+
+    .store-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .store-badge {
+      display: inline-flex;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    a.store-badge:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .store-badge.is-disabled {
+      opacity: 0.55;
+      filter: grayscale(20%);
+      pointer-events: none;
+      cursor: default;
+    }
+
+    .coming-soon {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      background: rgba(15, 23, 42, 0.28);
+      backdrop-filter: blur(1.5px);
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    .store-badge img {
+      height: 46px;
+      width: auto;
+      display: block;
+    }
+
+    @media (max-width: 900px) {
+      .store-actions {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      .hero-meta {
+        flex-wrap: wrap;
+        white-space: normal;
+      }
+    }
+
+    /* Animation Stage */
+    .battery-stage {
+      width: 100%;
+      max-width: 440px;
+      justify-self: center;
+      background: var(--surface);
+      border-radius: 28px;
+      min-height: 168px;
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.07);
+    }
+
+    .battery-svg {
+      width: 64px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+
+    .stage-text {
+      text-align: left;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .stage-text strong {
+      display: block;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .battery-stage.animating .topup-rect {
+      animation: fillTopUp 1.9s ease-in-out infinite;
+    }
+
+    @keyframes fillTopUp {
+      0% { y: 18px; height: 0px; }
+      72% { y: 0px; height: 18px; }
+      100% { y: 0px; height: 18px; }
+    }
+
+    .screenshots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .screenshots-grid {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 8px;
+      }
+
+      .screenshot-slot {
+        flex: 0 0 62%;
+        max-width: 230px;
+        scroll-snap-align: start;
+      }
+    }
+
+    .screenshot-slot {
+      background: var(--surface);
+      border-radius: 22px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .screenshot-frame {
+      aspect-ratio: 9 / 19;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1.5px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .screenshot-frame svg {
+      width: 28px;
+      height: 28px;
+      opacity: 0.5;
+    }
+
+    .screenshot-caption {
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    /* Visual Flow */
+    .section {
+      margin-top: 44px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border-radius: 20px;
+      display: grid;
+      grid-template-columns: 1fr 3fr;
+      overflow: hidden;
+    }
+
+    .step-num-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .step-num-bg {
+      font-size: 10rem;
+      font-weight: 900;
+      line-height: 0.7;
+      color: var(--text);
+      opacity: 0.08;
+      transform: translate(-12%, 12%);
+      user-select: none;
+    }
+
+    .step-body {
+      padding: 20px 20px 20px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .step-body h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .step-body p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    :not(pre):not(.code-box) > code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .features-grid { grid-template-columns: 1fr; }
+    }
+
+    .feature-svg-bg {
+      width: 96px;
+      height: 96px;
+      color: var(--text);
+      opacity: 0.08;
+      transform: translate(-16%, 10%);
+      flex-shrink: 0;
+    }
+
+    .feature-svg-bg.bolt {
+      width: 112px;
+      height: 112px;
+      transform: translate(-4%, 8%);
+    }
+
+    .code-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .code-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 12px 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    .code-box code {
+      font-size: 0.84rem;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 0;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      opacity: 0.88;
+      transform: translateY(-1px);
+    }
+
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 16px 20px;
+    }
+
+    details.faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.96rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--text-muted);
+      line-height: 1;
+      transition: transform 0.25s ease;
+    }
+
+    details.faq-item[open] summary::after {
+      transform: rotate(45deg);
+    }
+
+    .faq-answer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s ease, opacity 0.22s ease;
+    }
+
+    details.faq-item.is-open .faq-answer {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .faq-answer > p {
+      overflow: hidden;
+      margin-top: 0;
+      padding-top: 10px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .support-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .support-copy h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .support-copy p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .support-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .support-img-btn {
+      display: inline-flex;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .support-img-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .support-img-btn img {
+      height: 44px;
+      width: auto;
+      display: block;
+    }
+
+    .support-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .support-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.92;
+    }
+
+    .support-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .support-btn.paypal {
+      background: #0070ba;
+      color: #ffffff;
+    }
+
+    footer {
+      margin-top: 52px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      text-align: center;
+    }
+
+    footer nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <img src="icon.svg" alt="TopUp Battery" />
+      <span>TopUp Battery <span class="topbar-sub">for Pixel</span></span>
+    </a>
+    <nav class="topbar-nav">
+      <a href="#setup">Setup</a>
+      <a href="docs.html">Documentation</a>
+      <a href="https://github.com/villena/topupbattery">GitHub</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="brand-lockup">
+          <span class="brand-main">TopUp Battery</span>
+          <span class="brand-sub">for Pixel</span>
+        </div>
+        <p class="hero-tagline">
+          Bypass Pixel’s charging limit once with a single tap.
+        </p>
+        <div class="store-actions">
+          <div class="store-slot">
+            <a class="store-badge" href="https://github.com/villena/topupbattery/releases" aria-label="Get it on GitHub">
+              <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" />
+            </a>
+          </div>
+          <div class="store-slot">
+            <span class="store-badge is-disabled" aria-disabled="true">
+              <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play (Coming soon)" />
+            </span>
+            <span class="coming-soon">Coming soon</span>
+          </div>
+          <div class="store-slot">
+            <span class="store-badge is-disabled" aria-disabled="true">
+              <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid (Coming soon)" />
+            </span>
+            <span class="coming-soon">Coming soon</span>
+          </div>
+          <div class="store-slot">
+            <span class="store-badge is-disabled" aria-disabled="true">
+              <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium (Coming soon)" />
+            </span>
+            <span class="coming-soon">Coming soon</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="battery-stage animating">
+          <svg class="battery-svg" viewBox="0 0 32 56" aria-label="Animated battery preview">
+            <defs>
+              <clipPath id="demo-battery-clip">
+                <path d="M10,0 H22 C23.1,0 24,0.9 24,2 V5 H8 V2 C8,0.9 8.9,0 10,0 Z" />
+                <rect x="0" y="5" width="32" height="51" rx="6" />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#demo-battery-clip)">
+              <rect x="0" y="0" width="32" height="56" fill="var(--battery-empty)" />
+              <rect x="0" y="18" width="32" height="38" fill="var(--battery-80)" />
+              <rect class="topup-rect" x="0" y="18" width="32" height="0" fill="var(--accent)" />
+            </g>
+          </svg>
+          <p class="stage-text">
+            <strong>100% when you need it.</strong>
+            Back to 80% automatically in 24h.
+          </p>
+        </div>
+        <p class="hero-meta">
+          <span>Android 15+</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>No Root</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>100% Offline</span>
+          <span aria-hidden="true">&middot;</span>
+          <span>Quick Settings Tile</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">How it works</h2>
+      </div>
+      <div class="steps">
+        <article class="step-card">
+          <div class="step-num-col" aria-hidden="true">
+            <span class="step-num-bg">1</span>
+          </div>
+          <div class="step-body">
+            <h3>Grant once</h3>
+            <p>Use Shizuku or ADB (no root needed) to grant <code>WRITE_SECURE_SETTINGS</code>.</p>
+          </div>
+        </article>
+        <article class="step-card">
+          <div class="step-num-col" aria-hidden="true">
+            <span class="step-num-bg">2</span>
+          </div>
+          <div class="step-body">
+            <h3>Tap for 100%</h3>
+            <p>Use the app or Quick Settings tile to lift the 80% cap for 24 hours.</p>
+          </div>
+        </article>
+        <article class="step-card">
+          <div class="step-num-col" aria-hidden="true">
+            <span class="step-num-bg">3</span>
+          </div>
+          <div class="step-body">
+            <h3>Auto-restores</h3>
+            <p>After 24 hours—or on cancel—your Pixel returns to 80% automatically.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Screenshots</h2>
+      </div>
+      <div class="screenshots-grid">
+        <figure class="screenshot-slot">
+          <div class="screenshot-frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="2.5" />
+              <line x1="11" y1="18" x2="13" y2="18" />
+            </svg>
+            <span>1080 &times; 2400</span>
+          </div>
+          <figcaption class="screenshot-caption">80% Limit Active</figcaption>
+        </figure>
+        <figure class="screenshot-slot">
+          <div class="screenshot-frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="2.5" />
+              <line x1="11" y1="18" x2="13" y2="18" />
+            </svg>
+            <span>1080 &times; 2400</span>
+          </div>
+          <figcaption class="screenshot-caption">100% Top-Up Active</figcaption>
+        </figure>
+        <figure class="screenshot-slot">
+          <div class="screenshot-frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="2.5" />
+              <line x1="11" y1="18" x2="13" y2="18" />
+            </svg>
+            <span>1080 &times; 2400</span>
+          </div>
+          <figcaption class="screenshot-caption">Quick Settings Tile</figcaption>
+        </figure>
+        <figure class="screenshot-slot">
+          <div class="screenshot-frame">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="2" width="12" height="20" rx="2.5" />
+              <line x1="11" y1="18" x2="13" y2="18" />
+            </svg>
+            <span>1080 &times; 2400</span>
+          </div>
+          <figcaption class="screenshot-caption">Countdown Notification</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">Built for Pixel</h2>
+      </div>
+      <div class="features-grid">
+        <article class="step-card">
+          <div class="step-num-col" aria-hidden="true">
+            <svg class="feature-svg-bg bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z" />
+            </svg>
+          </div>
+          <div class="step-body">
+            <h3>Quick Settings Tile</h3>
+            <p>One tap from the notification shade.</p>
+          </div>
+        </article>
+        <article class="step-card">
+          <div class="step-num-col" aria-hidden="true">
+            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="13" r="8" />
+              <path d="M12 9v4l2.5 2.5" />
+              <path d="M9 2h6" />
+              <path d="M12 2v3" />
+            </svg>
+          </div>
+          <div class="step-body">
+            <h3>Live Countdown</h3>
+            <p>Notification timer with instant cancel.</p>
+          </div>
+        </article>
+        <article class="step-card">
+          <div class="step-num-col" aria-hidden="true">
+            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </div>
+          <div class="step-body">
+            <h3>Zero Tracking</h3>
+            <p>No internet permission. Pure local state.</p>
+          </div>
+        </article>
+        <article class="step-card">
+          <div class="step-num-col" aria-hidden="true">
+            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h18" />
+              <path d="M12 3a14 14 0 0 1 0 18" />
+              <path d="M12 3a14 14 0 0 0 0 18" />
+            </svg>
+          </div>
+          <div class="step-body">
+            <h3>EN / ES Ready</h3>
+            <p>Per-app language support on Android 13+.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="setup" class="section">
+      <div class="card">
+        <h2 class="section-title" style="margin-bottom: 8px;">One-time setup</h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          Use <strong>Shizuku</strong> directly on your Pixel, or run this ADB command once from your computer:
+        </p>
+        <div class="code-row">
+          <div class="code-box">
+            <code id="adbCmd">adb shell pm grant io.github.villena.topupbattery android.permission.WRITE_SECURE_SETTINGS</code>
+          </div>
+          <button class="copy-btn" id="copyBtn">Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="section-head">
+        <h2 class="section-title">FAQ</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Why do I need TopUp Battery?</summary>
+          <div class="faq-answer"><p>Pixel’s 80% charging limit is great for daily battery health, but if you turn it off in Android Settings before a trip or long day, it stays off until you remember to switch it back. TopUp Battery lets you charge to 100% for 24 hours with a single tap and automatically restores your 80% limit afterward.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Do I need root, and what is Shizuku?</summary>
+          <div class="faq-answer"><p>No root is required. TopUp Battery only needs <code>WRITE_SECURE_SETTINGS</code>, which you grant once via ADB or <strong>Shizuku</strong>—a trusted, open-source tool that uses Android’s built-in Wireless debugging to grant the permission directly on your phone. Once granted, you can stop or uninstall Shizuku.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Why does the app show "80% limit disabled"?</summary>
+          <div class="faq-answer"><p>The 24-hour 100% override only activates when your Pixel's native <strong>Limit to 80%</strong> mode is enabled. Turn it on first in <em>Settings &rarr; Battery &rarr; Charging optimization</em>.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>What if I change battery settings manually or Android updates?</summary>
+          <div class="faq-answer"><p>If you change battery settings manually during the 24h window, TopUp Battery detects it, cancels the timer automatically, and notifies you. Note that because the app relies on internal system settings (<code>charge_optimization_mode</code>), a future Android update from Google could alter or restrict that parameter.</p></div>
+        </details>
+        <details class="faq-item">
+          <summary>Is it free and does it collect any data?</summary>
+          <div class="faq-answer"><p>Yes, it is completely free and open-source with no ads or in-app purchases. It does not request the <code>INTERNET</code> permission, includes no tracking, and keeps all state strictly on your device. See the <a href="privacy.html" style="color: var(--text); font-weight: 500;">Privacy Policy</a> for details.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="support" class="section">
+      <div class="support-card">
+        <div class="support-copy">
+          <h2>Like the app? Top up the dev.</h2>
+          <p>Made for fun, kept free, and powered by questionable amounts of coffee. If you find it useful, any donation is greatly appreciated.</p>
+        </div>
+        <div class="support-actions">
+          <a class="support-img-btn" href="https://www.buymeacoffee.com/tu-usuario" target="_blank" rel="noopener">
+            <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" />
+          </a>
+          <a class="support-btn paypal" href="https://paypal.me/tu-usuario" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" />
+            </svg>
+            <span>Top up via PayPal</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <nav>
+        <a href="docs.html">Documentation</a>
+        <a href="https://github.com/villena/topupbattery">GitHub</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="license.html">License</a>
+        <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer">Contact</a>
+      </nav>
+      <p>TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
+      <p style="margin-top: 6px; font-size: 0.78rem;">Developed by <strong>Victor Villena</strong></p>
+    </footer>
+  </main>
+
+  <script>
+    const copyBtn = document.getElementById('copyBtn');
+    const adbCmd = document.getElementById('adbCmd').textContent;
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(adbCmd).then(() => {
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+      });
+    });
+
+    document.querySelectorAll('details.faq-item').forEach((details) => {
+      const summary = details.querySelector('summary');
+      const answer = details.querySelector('.faq-answer');
+      summary.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (details.open) {
+          details.classList.remove('is-open');
+          const onEnd = () => {
+            details.open = false;
+            answer.removeEventListener('transitionend', onEnd);
+          };
+          answer.addEventListener('transitionend', onEnd);
+        } else {
+          details.open = true;
+          requestAnimationFrame(() => details.classList.add('is-open'));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
