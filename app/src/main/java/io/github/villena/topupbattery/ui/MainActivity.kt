@@ -1,0 +1,623 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 Victor Villena
+
+package io.github.villena.topupbattery.ui
+
+import android.Manifest
+import android.app.StatusBarManager
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.database.ContentObserver
+import android.graphics.Color
+import android.graphics.drawable.Icon
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
+import android.text.style.ImageSpan
+import android.view.View
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import io.github.villena.topupbattery.R
+import io.github.villena.topupbattery.data.BatteryOptimizationState
+import io.github.villena.topupbattery.data.ChargeLimitRepository
+import io.github.villena.topupbattery.databinding.ActivityMainBinding
+import io.github.villena.topupbattery.notification.NotificationHelper
+import io.github.villena.topupbattery.shizuku.ShizukuPermissionHelper
+import io.github.villena.topupbattery.tile.ChargeLimitTileService
+import rikka.shizuku.Shizuku
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var repository: ChargeLimitRepository
+
+    private val adbCommand: String by lazy {
+        "adb shell pm grant $packageName ${Manifest.permission.WRITE_SECURE_SETTINGS}"
+    }
+
+    private val settingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) {
+            repository.checkAndHandleExternalChange()
+            refreshUi()
+        }
+    }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted && repository.isOneTime100Active) {
+            NotificationHelper.showOverrideActiveNotification(
+                this,
+                repository.overrideDeadlineMillis
+            )
+        }
+    }
+
+    private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
+        runOnUiThread { updateShizukuUi() }
+    }
+
+    private val binderDeadListener = Shizuku.OnBinderDeadListener {
+        runOnUiThread { updateShizukuUi() }
+    }
+
+    private val shizukuPermissionListener =
+        Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+            runOnUiThread {
+                if (requestCode == SHIZUKU_PERMISSION_REQUEST_CODE &&
+                    grantResult == PackageManager.PERMISSION_GRANTED
+                ) {
+                    grantPermissionViaShizuku()
+                } else {
+                    updateShizukuUi()
+                }
+            }
+        }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        applySystemBarInsets()
+
+        repository = ChargeLimitRepository(applicationContext)
+        NotificationHelper.ensureChannels(this)
+
+        setupListeners()
+        registerShizukuListeners()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        repository.checkAndHandleExternalChange()
+        registerSettingsObserver()
+        refreshUi()
+    }
+
+    override fun onPause() {
+        unregisterSettingsObserver()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        unregisterShizukuListeners()
+        super.onDestroy()
+    }
+
+    private fun applySystemBarInsets() {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.updatePadding(
+                left = bars.left,
+                top = bars.top,
+                right = bars.right,
+                bottom = bars.bottom
+            )
+            insets
+        }
+    }
+
+    private fun setupListeners() {
+        binding.tvAdbCommand.text = adbCommand
+
+        binding.switchKeepAdaptive.setOnCheckedChangeListener { buttonView, isChecked ->
+            if (buttonView.isPressed) {
+                repository.useAdaptiveDuringOverride = isChecked
+            }
+        }
+
+        binding.btnAddTile.setOnClickListener {
+            if (repository.isTileAdded) {
+                Toast.makeText(
+                    this,
+                    R.string.tile_already_added_toast,
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                launchSystemAddTilePrompt()
+            }
+        }
+
+        binding.btnGrantShizuku.setOnClickListener {
+            when {
+                !ShizukuPermissionHelper.isShizukuInstalled(this) -> {
+                    openShizukuInPlayStore()
+                }
+                !ShizukuPermissionHelper.isShizukuRunning() -> {
+                    Toast.makeText(
+                        this,
+                        R.string.shizuku_status_not_running,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                !ShizukuPermissionHelper.hasShizukuPermission() -> {
+                    Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
+                }
+                else -> {
+                    grantPermissionViaShizuku()
+                }
+            }
+        }
+
+        binding.btnCopyAdb.setOnClickListener {
+            val clipboard = getSystemService(ClipboardManager::class.java)
+            clipboard.setPrimaryClip(ClipData.newPlainText("ADB Command", adbCommand))
+            Toast.makeText(this, R.string.adb_copied_toast, Toast.LENGTH_SHORT).show()
+        }
+
+        binding.btnAcceptWelcome.setOnClickListener {
+            repository.hasAcceptedWelcome = true
+            refreshUi()
+        }
+
+        setupAboutCard()
+    }
+
+    private fun refreshUi() {
+        updateAddTileButton()
+
+        val hasPermission = repository.syncPermissionState()
+        val showWelcome = !hasPermission && !repository.hasAcceptedWelcome
+
+        binding.cardWelcome.visibility = if (showWelcome) View.VISIBLE else View.GONE
+        binding.cardSetupGuide.visibility = if (!hasPermission && !showWelcome) View.VISIBLE else View.GONE
+        binding.cardBatteryIllustration.visibility = if (hasPermission) View.VISIBLE else View.GONE
+        binding.cardMainStatus.visibility = if (hasPermission) View.VISIBLE else View.GONE
+        binding.cardQuickTile.visibility = if (showWelcome) View.GONE else View.VISIBLE
+
+        if (!hasPermission) {
+            binding.batteryIllustration.setState(BatteryIllustrationView.State.DISABLED)
+            if (!showWelcome) {
+                updateShizukuUi()
+            }
+            return
+        }
+
+        val currentMode = repository.getBatteryOptimizationState()
+        binding.switchKeepAdaptive.isChecked = repository.useAdaptiveDuringOverride
+        binding.switchKeepAdaptive.isEnabled =
+            repository.isOneTime100Active || currentMode == BatteryOptimizationState.LIMIT_80
+
+        when {
+            repository.isOneTime100Active -> {
+                binding.batteryIllustration.setState(BatteryIllustrationView.State.ONE_TIME_100)
+                val remaining = NotificationHelper.formatRemainingTime(
+                    this,
+                    repository.overrideDeadlineMillis
+                )
+                binding.tvStatusTitle.setText(R.string.status_title_one_time_100)
+                binding.tvStatusDescription.text =
+                    getString(R.string.status_desc_one_time_100, remaining)
+                binding.btnPrimaryAction.setText(R.string.btn_cancel_100_24h)
+                applyPrimaryButtonColors(
+                    bgColor = ContextCompat.getColor(this, R.color.btn_soft_red_bg),
+                    fgColor = ContextCompat.getColor(this, R.color.btn_soft_red_fg)
+                )
+                binding.btnPrimaryAction.setOnClickListener {
+                    repository.cancelOneTime100Override()
+                    refreshUi()
+                }
+            }
+            currentMode == BatteryOptimizationState.LIMIT_80 -> {
+                binding.batteryIllustration.setState(BatteryIllustrationView.State.LIMIT_80)
+                binding.tvStatusTitle.setText(R.string.status_title_limit_80)
+                binding.tvStatusDescription.setText(R.string.status_desc_limit_80)
+                binding.btnPrimaryAction.setText(R.string.btn_start_100_24h)
+                applyPrimaryButtonColors(
+                    bgColor = ContextCompat.getColor(this, R.color.btn_soft_green_bg),
+                    fgColor = ContextCompat.getColor(this, R.color.btn_soft_green_fg)
+                )
+                binding.btnPrimaryAction.setOnClickListener {
+                    requestNotificationsIfNeeded()
+                    repository.startOneTime100Override()
+                    refreshUi()
+                }
+            }
+            else -> {
+                binding.batteryIllustration.setState(BatteryIllustrationView.State.DISABLED)
+                binding.tvStatusTitle.setText(R.string.status_title_limit_disabled)
+                binding.tvStatusDescription.setText(
+                    if (currentMode == BatteryOptimizationState.ADAPTIVE) {
+                        R.string.status_desc_mode_adaptive
+                    } else {
+                        R.string.status_desc_mode_off
+                    }
+                )
+                binding.btnPrimaryAction.setText(R.string.btn_open_battery_settings)
+                applyPrimaryButtonColors(
+                    bgColor = MaterialColors.getColor(
+                        binding.btnPrimaryAction,
+                        com.google.android.material.R.attr.colorPrimary
+                    ),
+                    fgColor = MaterialColors.getColor(
+                        binding.btnPrimaryAction,
+                        com.google.android.material.R.attr.colorOnPrimary
+                    )
+                )
+                binding.btnPrimaryAction.setOnClickListener {
+                    openBatterySettings()
+                }
+            }
+        }
+    }
+
+    private fun applyPrimaryButtonColors(bgColor: Int, fgColor: Int) {
+        binding.btnPrimaryAction.backgroundTintList = ColorStateList.valueOf(bgColor)
+        binding.btnPrimaryAction.setTextColor(fgColor)
+    }
+
+    private fun requestNotificationsIfNeeded() {
+        if (!NotificationHelper.hasPostNotificationsPermission(this)) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun updateAddTileButton() {
+        if (repository.isTileAdded) {
+            binding.btnAddTile.alpha = 0.45f
+            binding.btnAddTile.setText(R.string.btn_tile_already_added)
+        } else {
+            binding.btnAddTile.alpha = 1.0f
+            binding.btnAddTile.setText(R.string.btn_add_tile)
+        }
+    }
+
+    private fun getAppVersionName(): String = try {
+        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.0"
+    } catch (_: Exception) {
+        "1.0.0"
+    }
+
+    private fun setupAboutCard() {
+        val versionName = getAppVersionName()
+        val githubUrl = getString(R.string.url_github_repo)
+        val websiteUrl = getString(R.string.url_website)
+        val linkColor = MaterialColors.getColor(
+            binding.tvAboutLinks,
+            com.google.android.material.R.attr.colorPrimary
+        )
+
+        binding.tvAboutVersion.text = getString(R.string.about_app_version_prefix, versionName)
+        binding.tvAboutGithub.setOnClickListener { openUrl(githubUrl) }
+        binding.tvAboutWebsite.setOnClickListener { openUrl(websiteUrl) }
+
+        val linksBuilder = SpannableStringBuilder()
+        val separator = "  ·  "
+        appendInlineLink(linksBuilder, getString(R.string.about_link_privacy), linkColor) {
+            openUrl(getString(R.string.url_privacy_policy))
+        }
+        linksBuilder.append(separator)
+        appendInlineLink(linksBuilder, getString(R.string.about_link_license), linkColor) {
+            openUrl(getString(R.string.url_app_license))
+        }
+        linksBuilder.append(separator)
+        appendInlineLink(linksBuilder, getString(R.string.about_link_third_party), linkColor) {
+            OssLicensesMenuActivity.setActivityTitle(getString(R.string.about_link_third_party))
+            startActivity(Intent(this, OssLicensesMenuActivity::class.java))
+        }
+        linksBuilder.append(separator)
+        appendInlineLink(linksBuilder, getString(R.string.about_link_permissions_system), linkColor) {
+            showPermissionsAndSystemDialog()
+        }
+
+        binding.tvAboutLinks.text = linksBuilder
+        binding.tvAboutLinks.movementMethod = LinkMovementMethod.getInstance()
+        binding.tvAboutLinks.highlightColor = Color.TRANSPARENT
+    }
+
+    private fun appendInlineLink(
+        builder: SpannableStringBuilder,
+        label: String,
+        linkColor: Int,
+        onClick: () -> Unit
+    ) {
+        val start = builder.length
+        builder.append(label)
+        builder.setSpan(
+            object : ClickableSpan() {
+                override fun onClick(widget: View) = onClick()
+                override fun updateDrawState(ds: TextPaint) {
+                    ds.color = linkColor
+                    ds.isUnderlineText = false
+                }
+            },
+            start,
+            builder.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            // Ignoramos si no hay navegador disponible
+        }
+    }
+
+    private fun showPermissionsAndSystemDialog() {
+        val writeSecure = if (repository.hasWriteSecureSettings()) {
+            getString(R.string.about_perm_granted)
+        } else {
+            getString(R.string.about_perm_denied)
+        }
+        val postNotifs = if (NotificationHelper.hasPostNotificationsPermission(this)) {
+            getString(R.string.about_perm_granted)
+        } else {
+            getString(R.string.about_perm_denied)
+        }
+        val shizukuStatus = when {
+            !ShizukuPermissionHelper.isShizukuInstalled(this) ->
+                getString(R.string.about_shizuku_not_installed)
+            !ShizukuPermissionHelper.isShizukuRunning() ->
+                getString(R.string.about_shizuku_not_running)
+            ShizukuPermissionHelper.hasShizukuPermission() ->
+                getString(R.string.about_perm_granted)
+            else ->
+                getString(R.string.about_perm_denied)
+        }
+        val mode = repository.getBatteryOptimizationState().name
+
+        val message = getString(
+            R.string.about_permissions_system_message,
+            Build.MODEL,
+            Build.MANUFACTURER,
+            Build.VERSION.RELEASE,
+            Build.VERSION.SDK_INT,
+            writeSecure,
+            postNotifs,
+            shizukuStatus,
+            mode
+        )
+
+        val diagnosticText = buildDiagnosticReport(mode = mode)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.about_link_permissions_system)
+            .setMessage(message)
+            .setNegativeButton(R.string.about_btn_copy_diagnostic) { _, _ ->
+                val clipboard = getSystemService(ClipboardManager::class.java)
+                clipboard.setPrimaryClip(
+                    ClipData.newPlainText("TopUp Diagnostic Info", diagnosticText)
+                )
+                Toast.makeText(
+                    this,
+                    R.string.about_diagnostic_copied_toast,
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNeutralButton(R.string.about_btn_app_settings) { _, _ ->
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", packageName, null)
+                    )
+                )
+            }
+            .setPositiveButton(R.string.about_btn_close, null)
+            .show()
+    }
+
+    private fun buildDiagnosticReport(mode: String): String {
+        val versionCode = try {
+            packageManager.getPackageInfo(packageName, 0).longVersionCode
+        } catch (_: Exception) {
+            0L
+        }
+        val writeSecure = if (repository.hasWriteSecureSettings()) "Granted" else "Not granted"
+        val postNotifs = if (NotificationHelper.hasPostNotificationsPermission(this)) {
+            "Granted"
+        } else {
+            "Not granted"
+        }
+        val shizukuStatus = when {
+            !ShizukuPermissionHelper.isShizukuInstalled(this) -> "Not installed"
+            !ShizukuPermissionHelper.isShizukuRunning() -> "Unavailable (service inactive)"
+            ShizukuPermissionHelper.hasShizukuPermission() -> "Granted"
+            else -> "Not granted"
+        }
+        val rawChargeOpt = repository.getChargeOptimizationMode()
+        val rawAdaptive = repository.isAdaptiveChargingEnabled()
+        val deadlineInfo = if (repository.isOneTime100Active) {
+            val remainingMin = ((repository.overrideDeadlineMillis - System.currentTimeMillis())
+                .coerceAtLeast(0L) / 60_000L)
+            "Active (${remainingMin} min remaining)"
+        } else {
+            "Inactive"
+        }
+
+        return buildString {
+            appendLine("=== TopUp Battery Diagnostic ===")
+            appendLine("App: $packageName v${getAppVersionName()} ($versionCode)")
+            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+            appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
+            appendLine("Security patch: ${Build.VERSION.SECURITY_PATCH}")
+            appendLine("Build: ${Build.DISPLAY}")
+            appendLine()
+            appendLine("Permissions:")
+            appendLine("- WRITE_SECURE_SETTINGS: $writeSecure")
+            appendLine("- POST_NOTIFICATIONS: $postNotifs")
+            appendLine("- Shizuku: $shizukuStatus")
+            appendLine()
+            appendLine("Battery & app state:")
+            appendLine("- Detected mode: $mode")
+            appendLine("- charge_optimization_mode: $rawChargeOpt")
+            appendLine("- adaptive_charging_enabled: $rawAdaptive")
+            appendLine("- One-time 100% charge: $deadlineInfo")
+            appendLine("- Keep Adaptive Charging: ${repository.useAdaptiveDuringOverride}")
+            append("- Tile added: ${repository.isTileAdded}")
+        }
+    }
+
+    private fun openBatterySettings() {
+        val candidates = listOf(
+            Intent().apply {
+                component = ComponentName(
+                    "com.google.android.settings.intelligence",
+                    "com.google.android.settings.intelligence.modules.battery.impl.chargingoptimization.ChargingOptimizationActivity"
+                )
+            },
+            Intent("com.google.android.settings.intelligence.action.CHARGING_OPTIMIZATION"),
+            Intent(Intent.ACTION_POWER_USAGE_SUMMARY),
+            Intent(Settings.ACTION_SETTINGS)
+        )
+
+        for (intent in candidates) {
+            try {
+                startActivity(intent)
+                return
+            } catch (_: Exception) {
+                // Probamos el siguiente fallback si la actividad no existe o no está exportada
+            }
+        }
+    }
+
+    private fun launchSystemAddTilePrompt() {
+        val statusBarManager = getSystemService(StatusBarManager::class.java) ?: return
+        statusBarManager.requestAddTileService(
+            ComponentName(this, ChargeLimitTileService::class.java),
+            getString(R.string.tile_label),
+            Icon.createWithResource(this, R.drawable.ic_battery_limit),
+            mainExecutor
+        ) { resultCode ->
+            when (resultCode) {
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> {
+                    repository.isTileAdded = true
+                    updateAddTileButton()
+                    Toast.makeText(this, R.string.tile_added_toast, Toast.LENGTH_SHORT).show()
+                }
+                StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> {
+                    repository.isTileAdded = true
+                    updateAddTileButton()
+                    Toast.makeText(this, R.string.tile_already_added_toast, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    private fun grantPermissionViaShizuku() {
+        val result = ShizukuPermissionHelper.grantWriteSecureSettings(this)
+        result.onSuccess {
+            Toast.makeText(this, R.string.grant_success_toast, Toast.LENGTH_SHORT).show()
+            repository.requestTileRefresh()
+            refreshUi()
+        }.onFailure { error ->
+            Toast.makeText(
+                this,
+                getString(R.string.grant_error_toast, error.localizedMessage ?: "Error"),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun openShizukuInPlayStore() {
+        val pkg = ShizukuPermissionHelper.SHIZUKU_PACKAGE_NAME
+        val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
+        if (marketIntent.resolveActivity(packageManager) != null) {
+            startActivity(marketIntent)
+        } else {
+            startActivity(
+                Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://play.google.com/store/apps/details?id=$pkg")
+                )
+            )
+        }
+    }
+
+    private fun updateShizukuUi() {
+        val isInstalled = ShizukuPermissionHelper.isShizukuInstalled(this)
+        val isRunning = ShizukuPermissionHelper.isShizukuRunning()
+        val hasShizukuPerm = ShizukuPermissionHelper.hasShizukuPermission()
+
+        binding.tvShizukuStatus.setText(
+            when {
+                !isInstalled -> R.string.shizuku_status_not_installed
+                !isRunning -> R.string.shizuku_status_not_running
+                hasShizukuPerm -> R.string.shizuku_status_ready
+                else -> R.string.shizuku_status_need_auth
+            }
+        )
+
+        if (!isInstalled) {
+            binding.btnGrantShizuku.setText(R.string.btn_install_shizuku)
+            binding.btnGrantShizuku.isEnabled = true
+        } else {
+            binding.btnGrantShizuku.setText(R.string.btn_grant_shizuku)
+            binding.btnGrantShizuku.isEnabled = isRunning
+        }
+    }
+
+    private fun registerSettingsObserver() {
+        val modeUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_CHARGE_OPTIMIZATION_MODE)
+        val adaptiveUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_ADAPTIVE_CHARGING_ENABLED)
+        contentResolver.registerContentObserver(modeUri, false, settingsObserver)
+        contentResolver.registerContentObserver(adaptiveUri, false, settingsObserver)
+    }
+
+    private fun unregisterSettingsObserver() {
+        contentResolver.unregisterContentObserver(settingsObserver)
+    }
+
+    private fun registerShizukuListeners() {
+        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
+        Shizuku.addBinderDeadListener(binderDeadListener)
+        Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
+    }
+
+    private fun unregisterShizukuListeners() {
+        Shizuku.removeBinderReceivedListener(binderReceivedListener)
+        Shizuku.removeBinderDeadListener(binderDeadListener)
+        Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
+    }
+
+    companion object {
+        private const val SHIZUKU_PERMISSION_REQUEST_CODE = 1001
+    }
+}

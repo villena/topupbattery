@@ -1,0 +1,104 @@
+<resources>
+    <string name="app_name">TopUp Battery</string>
+    <string name="app_title_main">TopUp Battery</string>
+    <string name="app_title_sub">for Pixel</string>
+    <string name="app_subtitle">Carga tu Pixel al 100 % de forma puntual durante 24 horas y vuelve automáticamente al límite del 80 %.</string>
+    <string name="tile_label">Carga 100 %</string>
+
+    <string name="tile_subtitle_active">Activada · %1$s</string>
+    <string name="tile_subtitle_limit_80_ready">Desactivada</string>
+    <string name="tile_subtitle_setup_needed">Configurar en la app</string>
+    <string name="tile_subtitle_permission_needed">Requiere permiso</string>
+
+    <string name="status_title_limit_80">Límite al 80 % activo</string>
+    <string name="status_desc_limit_80">Tu Pixel detendrá la carga al 80 %. Pulsa el botón si necesitas cargarlo al 100 % durante las próximas 24 horas.</string>
+
+    <string name="status_title_one_time_100">Carga al 100 % activa</string>
+    <string name="status_desc_one_time_100">Tiempo restante: %1$s. Al finalizar volverá automáticamente a su configuración anterior.</string>
+
+    <string name="status_title_limit_disabled">Límite al 80 % desactivado</string>
+    <string name="status_desc_mode_off">«Usar optimización de la carga» está desactivado en los ajustes de batería. Para activar la carga puntual al 100 %, primero debes limitar la carga al 80 %.</string>
+    <string name="status_desc_mode_adaptive">La batería está configurada en carga inteligente. Para activar la carga puntual al 100 %, primero debes limitar la carga al 80 %.</string>
+
+    <string name="btn_start_100_24h">Cargar al 100 % durante 24 horas</string>
+    <string name="btn_cancel_100_24h">Cancelar y volver al 80 %</string>
+    <string name="btn_open_battery_settings">Abrir optimización de la carga</string>
+    <string name="switch_keep_adaptive_title">¿Quieres mantener la carga inteligente cuando se active el modo de carga puntual?</string>
+    <string name="switch_keep_adaptive_summary">Si está desactivado, se desactivará la optimización de la carga para cargar al 100 % sin restricciones.</string>
+
+    <string name="tile_card_title">Acceso en Ajustes rápidos</string>
+    <string name="tile_card_description">Añade un botón en los Ajustes Rápidos de tu Pixel para activar o cancelar la carga al 100 % durante 24 horas sin abrir la app.</string>
+    <string name="btn_add_tile">Añadir mosaico a Ajustes Rápidos</string>
+    <string name="btn_tile_already_added">Mosaico añadido a Ajustes Rápidos</string>
+    <string name="tile_added_toast">Mosaico añadido a los Ajustes Rápidos</string>
+    <string name="tile_already_added_toast">El mosaico ya está añadido. Puedes moverlo o quitarlo desde el lápiz en Ajustes Rápidos.</string>
+
+    <string name="setup_guide_title">Permiso necesario (WRITE_SECURE_SETTINGS)</string>
+    <string name="setup_guide_explanation">Para cambiar el límite de carga automáticamente, la app necesita modificar un ajuste protegido del sistema. Por seguridad, Android no permite conceder este permiso con un diálogo normal, así que solo tienes que otorgarlo una vez mediante Shizuku o ADB.</string>
+    <string name="shizuku_section_title">Opción 1: Un toque con Shizuku (sin PC)</string>
+    <string name="shizuku_status_not_installed">Shizuku no está instalado. Instálalo desde Google Play para conceder el permiso sin PC.</string>
+    <string name="shizuku_status_not_running">Shizuku no está activo. Abre la app Shizuku e inicia el servicio.</string>
+    <string name="shizuku_status_ready">Shizuku detectado y listo para conceder el permiso.</string>
+    <string name="shizuku_status_need_auth">Shizuku activo. Pulsa para autorizar y conceder el permiso.</string>
+    <string name="btn_install_shizuku">Instalar Shizuku (Google Play)</string>
+    <string name="btn_grant_shizuku">Conceder con Shizuku</string>
+
+    <string name="adb_section_title">Opción 2: Mediante ADB (desde PC)</string>
+    <string name="adb_steps">1. Activa la Depuración USB o la Depuración inalámbrica en Opciones de desarrollador.\n2. Conecta el Pixel al PC y ejecuta este comando:</string>
+    <string name="btn_copy_adb">Copiar comando ADB</string>
+    <string name="adb_copied_toast">Comando ADB copiado al portapapeles</string>
+
+    <string name="grant_success_toast">¡Permiso WRITE_SECURE_SETTINGS concedido!</string>
+    <string name="grant_error_toast">No se pudo conceder el permiso: %1$s</string>
+
+    <string name="toast_100_activated">La batería se cargará al 100 % durante las próximas 24 horas</string>
+    <string name="toast_100_deactivated">Se ha desactivado la próxima carga al 100 %</string>
+
+    <!-- Notificaciones -->
+    <string name="notif_channel_override_name">Carga al 100 % (24 h)</string>
+    <string name="notif_channel_override_desc">Muestra el tiempo restante mientras la carga al 100 % está activa.</string>
+    <string name="notif_channel_alert_name">Avisos de configuración</string>
+    <string name="notif_channel_alert_desc">Avisa si cambias los ajustes de batería manualmente mientras el temporizador está activo.</string>
+
+    <string name="notif_override_title">Carga al 100 % activa</string>
+    <string name="notif_override_text">Carga completa hasta las %1$s</string>
+    <string name="notif_action_cancel">Cancelar y volver al 80 %</string>
+    <string name="remaining_time_format">%1$d h %2$02d min</string>
+
+    <string name="notif_external_change_title">Carga puntual al 100 % desactivada</string>
+    <string name="notif_external_change_text">Se ha detectado un cambio manual en la configuración de batería, por lo que se ha cancelado la próxima carga al 100 %.</string>
+
+    <!-- Bienvenida obligatoria -->
+    <string name="welcome_title">El mensaje de bienvenida</string>
+    <string name="welcome_what_does_title">Qué hace</string>
+    <string name="welcome_what_does_body">Permite cambiar temporalmente el ajuste nativo de límite de carga de Android del 80% al 100%.</string>
+    <string name="welcome_what_not_title">Qué NO hace</string>
+    <string name="welcome_what_not_body">No requiere acceso root, no modifica archivos del sistema de forma permanente ni accede a tus datos personales.</string>
+    <string name="welcome_permissions_title">Qué permisos necesita</string>
+    <string name="welcome_permissions_body">• WRITE_SECURE_SETTINGS: necesario para cambiar el ajuste nativo de límite de carga del sistema entre el 80 % y el 100 %.\n• Notificaciones (opcional): para mostrar la cuenta atrás mientras la carga al 100 % está activa y avisarte si cambia manualmente.</string>
+    <string name="welcome_how_title">Cómo concederlo</string>
+    <string name="welcome_how_body">A continuación tendrás el botón directo para autorizar con Shizuku (si está instalado) o el comando ADB listo para copiar al portapapeles con los pasos básicos para activar la Depuración USB o Depuración inalámbrica.</string>
+    <string name="btn_accept_welcome">Aceptar y continuar</string>
+
+    <!-- La parte aburrida -->
+    <string name="about_card_title">La parte aburrida</string>
+    <string name="about_app_version_prefix">TopUp Battery · v%1$s · </string>
+    <string name="about_github_label">GitHub</string>
+    <string name="about_website_label">Web</string>
+    <string name="about_disclaimer">TopUp es una herramienta independiente no afiliada a Google LLC. Úsala bajo tu propia responsabilidad; el desarrollador no se hace responsable de posibles cambios en el comportamiento del sistema o la batería.</string>
+    <string name="about_system_note">Al tratarse de un ajuste interno del sistema operativo, una futura actualización de Android por parte de Google podría cambiar o eliminar el comportamiento de dicho parámetro.</string>
+    <string name="about_link_privacy">Política de privacidad</string>
+    <string name="about_link_license">Licencia de la app</string>
+    <string name="about_link_third_party">Licencias de terceros</string>
+    <string name="about_link_permissions_system">Permisos y sistema</string>
+
+    <string name="about_permissions_system_message">Dispositivo: %1$s (%2$s)\nAndroid: %3$s (API %4$d)\n\nPermisos:\n• WRITE_SECURE_SETTINGS: %5$s\n• POST_NOTIFICATIONS: %6$s\n• Shizuku: %7$s\n\nModo de carga detectado: %8$s</string>
+    <string name="about_perm_granted">Concedido</string>
+    <string name="about_perm_denied">No concedido</string>
+    <string name="about_shizuku_not_installed">No instalado</string>
+    <string name="about_shizuku_not_running">No comprobable (servicio inactivo)</string>
+    <string name="about_btn_app_settings">Ajustes de la app</string>
+    <string name="about_btn_copy_diagnostic">Copiar info de diagnóstico</string>
+    <string name="about_diagnostic_copied_toast">Información de diagnóstico copiada</string>
+    <string name="about_btn_close">Cerrar</string>
+</resources>

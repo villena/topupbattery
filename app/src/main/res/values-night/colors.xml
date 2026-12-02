@@ -1,0 +1,9 @@
+<resources>
+    <color name="btn_soft_green_bg">#1E462B</color>
+    <color name="btn_soft_green_fg">#C4EED0</color>
+    <color name="btn_soft_red_bg">#5C2323</color>
+    <color name="btn_soft_red_fg">#F9DEDC</color>
+    <color name="battery_empty_bg">#94A3B8</color>
+    <color name="battery_fill_80">#475569</color>
+    <color name="battery_fill_topup">#3EE67A</color>
+</resources>
