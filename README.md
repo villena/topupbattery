@@ -13,6 +13,9 @@
   <a href="https://github.com/villena/topupbattery/releases">
     <img src="https://img.shields.io/github/v/release/villena/topupbattery?include_prereleases&style=for-the-badge&label=Release&color=16a34a" height="22" alt="Latest Release" />
   </a>
+  <a href="https://villena.github.io/topupbattery/">
+    <img src="https://img.shields.io/badge/Website-Docs%20%26%20Guide-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" height="22" alt="Website" />
+  </a>
   <img src="https://img.shields.io/badge/Android-15%2B%20(API%2035%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" height="22" alt="Android 15+" />
   <img src="https://img.shields.io/badge/Root-Not%20Required-0ea5e9?style=for-the-badge" height="22" alt="No Root Required" />
   <a href="https://github.com/villena/topupbattery/blob/main/LICENSE">
