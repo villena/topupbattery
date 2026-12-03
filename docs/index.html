@@ -8,6 +8,7 @@
   <meta name="description"
     content="Temporarily charge your Google Pixel to 100% for 24 hours, then automatically return to the 80% charging limit." />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <script>try{var t=localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <style>
     :root {
       --bg: #f6f8fa;
@@ -27,7 +28,7 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #0b1116;
         --surface: #121a21;
         --surface-alt: #18232c;
@@ -43,6 +44,23 @@
         --code-bg: #090d10;
         --code-text: #e2e8f0;
       }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1116;
+      --surface: #121a21;
+      --surface-alt: #18232c;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #22303c;
+      --accent: #3ee67a;
+      --accent-dark: #3ee67a;
+      --accent-soft: #143321;
+      --accent-text: #bbf7d0;
+      --battery-empty: #94a3b8;
+      --battery-80: #475569;
+      --code-bg: #090d10;
+      --code-text: #e2e8f0;
     }
 
     * {

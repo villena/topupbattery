@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Documentation · TopUp Battery for Pixel</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <script>try{var t=localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <style>
     :root {
       --bg: #f6f8fa;
@@ -19,7 +20,7 @@
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-theme="light"]) {
         --bg: #0b1116;
         --surface: #121a21;
         --surface-alt: #18232c;
@@ -30,6 +31,18 @@
         --code-bg: #090d10;
         --code-text: #e2e8f0;
       }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1116;
+      --surface: #121a21;
+      --surface-alt: #18232c;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #22303c;
+      --accent: #3ee67a;
+      --code-bg: #090d10;
+      --code-text: #e2e8f0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
