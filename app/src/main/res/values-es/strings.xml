@@ -94,6 +94,7 @@
     <string name="about_link_third_party">Licencias de terceros</string>
     <string name="about_link_permissions_system">Permisos y sistema</string>
     <string name="about_support_note">Si encuentras útil esta app, considera apoyar al desarrollador desde la web del proyecto o GitHub.</string>
+    <string name="about_developed_by">Desarrollado por Victor Villena</string>
 
     <string name="about_permissions_system_message">Dispositivo: %1$s (%2$s)\nAndroid: %3$s (API %4$d)\n\nPermisos:\n• WRITE_SECURE_SETTINGS: %5$s\n• POST_NOTIFICATIONS: %6$s\n• Shizuku: %7$s\n\nModo de carga detectado: %8$s</string>
     <string name="about_perm_granted">Concedido</string>

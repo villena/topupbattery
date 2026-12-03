@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.database.ContentObserver
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
@@ -26,6 +27,7 @@ import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.text.style.ImageSpan
+import android.text.style.TypefaceSpan
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -396,6 +398,21 @@ class MainActivity : AppCompatActivity() {
         binding.tvAboutLinks.text = linksBuilder
         binding.tvAboutLinks.movementMethod = LinkMovementMethod.getInstance()
         binding.tvAboutLinks.highlightColor = Color.TRANSPARENT
+
+        val devText = getString(R.string.about_developed_by)
+        val devName = "Victor Villena"
+        val devStart = devText.indexOf(devName)
+        if (devStart >= 0) {
+            val mediumTypeface = Typeface.create(binding.tvDevelopedBy.typeface, 500, false)
+            binding.tvDevelopedBy.text = SpannableStringBuilder(devText).apply {
+                setSpan(
+                    TypefaceSpan(mediumTypeface),
+                    devStart,
+                    devStart + devName.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
     }
 
     private fun appendInlineLink(
