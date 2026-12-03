@@ -3,4 +3,9 @@
         <item name="android:fontFamily">@font/roboto_flex</item>
         <item name="fontFamily">@font/roboto_flex</item>
     </style>
+
+    <style name="Theme.OssLicenses" parent="Theme.Material3.DayNight">
+        <item name="android:fontFamily">@font/roboto_flex</item>
+        <item name="fontFamily">@font/roboto_flex</item>
+    </style>
 </resources>

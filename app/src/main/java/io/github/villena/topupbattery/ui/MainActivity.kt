@@ -403,10 +403,10 @@ class MainActivity : AppCompatActivity() {
         val devName = "Victor Villena"
         val devStart = devText.indexOf(devName)
         if (devStart >= 0) {
-            val mediumTypeface = Typeface.create(binding.tvDevelopedBy.typeface, 500, false)
+            val boldTypeface = Typeface.create(binding.tvDevelopedBy.typeface, 700, false)
             binding.tvDevelopedBy.text = SpannableStringBuilder(devText).apply {
                 setSpan(
-                    TypefaceSpan(mediumTypeface),
+                    TypefaceSpan(boldTypeface),
                     devStart,
                     devStart + devName.length,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
