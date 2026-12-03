@@ -8,43 +8,23 @@
 </h1>
 
 <p align="center">
-  <a href="https://github.com/villena/topupbattery/releases">
-    <img src="https://img.shields.io/github/v/release/villena/topupbattery?include_prereleases&style=for-the-badge&label=Release&color=16a34a" height="22" alt="Latest Release" />
-  </a>
-  <a href="https://villena.github.io/topupbattery/">
-    <img src="https://img.shields.io/badge/Website-Docs%20%26%20Guide-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" height="22" alt="Website" />
-  </a>
+  <a href="https://github.com/villena/topupbattery/releases"><img src="https://img.shields.io/github/v/release/villena/topupbattery?include_prereleases&style=for-the-badge&label=Release&color=16a34a" height="22" alt="Latest Release" /></a>
+  <a href="https://villena.github.io/topupbattery/"><img src="https://img.shields.io/badge/Website-Docs%20%26%20Guide-2563eb?style=for-the-badge&logo=googlechrome&logoColor=white" height="22" alt="Website" /></a>
   <img src="https://img.shields.io/badge/Android-15%2B%20(API%2035%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" height="22" alt="Android 15+" />
   <img src="https://img.shields.io/badge/Root-Not%20Required-0ea5e9?style=for-the-badge" height="22" alt="No Root Required" />
-  <a href="https://github.com/villena/topupbattery/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/villena/topupbattery?style=for-the-badge&label=License" height="22" alt="License" />
-  </a>
-  <a href="https://github.com/villena/topupbattery/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/villena/topupbattery/ci.yml?style=for-the-badge&label=CI" height="22" alt="CI" />
-  </a>
-  <a href="https://www.buymeacoffee.com/tu-usuario">
-    <img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" height="22" alt="Buy Me a Coffee" />
-  </a>
-  <a href="https://paypal.me/tu-usuario">
-    <img src="https://img.shields.io/badge/PayPal-Donate-0070BA?style=for-the-badge&logo=paypal&logoColor=white" height="22" alt="PayPal Donate" />
-  </a>
+  <a href="https://github.com/villena/topupbattery/blob/main/LICENSE"><img src="https://img.shields.io/github/license/villena/topupbattery?style=for-the-badge&label=License" height="22" alt="License" /></a>
+  <a href="https://github.com/villena/topupbattery/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/villena/topupbattery/ci.yml?style=for-the-badge&label=CI" height="22" alt="CI" /></a>
+  <a href="https://www.buymeacoffee.com/tu-usuario"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" height="22" alt="Buy Me a Coffee" /></a>
+  <a href="https://paypal.me/tu-usuario"><img src="https://img.shields.io/badge/PayPal-Donate-0070BA?style=for-the-badge&logo=paypal&logoColor=white" height="22" alt="PayPal Donate" /></a>
 </p>
 
 An independent Android utility for Google Pixel devices that lets you temporarily override the native **80% charging limit** to **100% for 24 hours**, then automatically restores your previous charging optimization setting.
 
 <p align="center">
-  <a href="https://github.com/villena/topupbattery/releases">
-    <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" height="48" alt="Get it on GitHub" />
-  </a>
-  <a href="#">
-    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="48" alt="Get it on Google Play (Coming soon)" />
-  </a>
-  <a href="#">
-    <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="48" alt="Get it on F-Droid (Coming soon)" />
-  </a>
-  <a href="#">
-    <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="48" alt="Get it on Obtainium (Coming soon)" />
-  </a>
+  <a href="https://github.com/villena/topupbattery/releases"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" height="48" alt="Get it on GitHub" /></a>
+  <a href="#"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="48" alt="Get it on Google Play (Coming soon)" /></a>
+  <a href="#"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" height="48" alt="Get it on F-Droid (Coming soon)" /></a>
+  <a href="#"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="48" alt="Get it on Obtainium (Coming soon)" /></a>
   <br />
   <sub>Google Play, F-Droid &amp; Obtainium — Coming soon</sub>
 </p>
