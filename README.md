@@ -57,13 +57,14 @@ Pixel phones running Android 15+ include a native **Limit to 80%** charging opti
 
 1. **Grant once:** Authorize `WRITE_SECURE_SETTINGS` once via **Shizuku** (on-device, no PC) or **ADB**. No root access is required, and Shizuku does not need to stay running afterward.
 2. **Tap for 100%:** When the 80% limit is active, tap the button in the app—or the **Charge 100%** Quick Settings tile—to save your current battery settings and temporarily allow charging to 100% (optionally keeping **Adaptive Charging** enabled).
-3. **Automatic 24h restore & safeguards:** A `WorkManager` task (`ResetChargeLimitWorker`) automatically restores your 80% limit after 24 hours. While active, a `ContentObserver` and a `JobScheduler` watcher (`SettingsChangeJobService`) monitor `charge_optimization_mode` and `adaptive_charging_enabled`—if you change battery settings manually, the timer is canceled and you are notified so your manual choice is never overwritten.
+3. **Automatic 24h restore & safeguards:** A `WorkManager` task (`ResetChargeLimitWorker`) automatically restores your 80% limit after 24 hours. Use TopUp Battery's built-in **Charging optimization** screen (the **Charging optimization** card) to switch between *Limit to 80%*, *Adaptive charging*, and *Off* so the app always stays in sync (Android restricts reading manual changes made in System Settings unless Shizuku is running).
 
 ## Features
 - **One-tap 24-hour 100% charge:** Temporarily switches off the 80% limit (optionally keeping Adaptive Charging enabled) and restores it automatically after 24 hours.
+- **Built-in Charging Optimization Screen:** Replicates Pixel's Charging optimization settings (accessible via the the **Charging optimization** card) so you can switch between *Limit to 80%*, *Adaptive charging*, and *Off* directly inside the app.
 - **Quick Settings Tile:** Enable or cancel the 24-hour 100% charge directly from your Pixel's Quick Settings panel.
 - **Live Notification Countdown:** Shows the remaining time with a quick **Cancel and return to 80%** action.
-- **External Change Detection:** Automatically cancels the override and notifies you if you manually change battery settings in Android Settings while the timer is active.
+- **External Change Detection:** When Shizuku is active (or on compatible builds), automatically cancels the override and notifies you if you manually change battery settings in Android Settings while the timer is active.
 - **Reactive Battery Illustration:** Visualizes the current charging limit state (80% limit active, animating 80% → 100%, or disabled).
 - **Per-app Language Support:** English (default) and Spanish (`values-es`).
 
@@ -72,10 +73,15 @@ Pixel phones running Android 15+ include a native **Limit to 80%** charging opti
 - Android 15 or newer (`minSdk = 35`).
 - `WRITE_SECURE_SETTINGS` permission (granted once via **Shizuku** or **ADB**; root is **not** required).
 
+## How to Install
+1. Download the latest `.apk` from [GitHub Releases](https://github.com/villena/topupbattery/releases) on your Pixel.
+2. Open the downloaded `.apk` and allow **Install unknown apps** for your browser or file manager if prompted.
+3. Complete the one-time permission step in **Setup** below.
+
 ## Setup
 Android restricts `WRITE_SECURE_SETTINGS` from being granted via standard runtime dialogs. Grant it once using either method:
 
-1. **Shizuku (on-device, no PC):** Install and start Shizuku, then tap **Grant with Shizuku** in the App. Once granted, Shizuku does not need to remain running.
+1. **Shizuku (on-device, no PC):** Install and start Shizuku, then tap **Open Shizuku** / **Grant with Shizuku** in the App. Once granted, Shizuku does not need to remain running for daily use (only if you want the app to read manual battery changes made in Android System Settings).
 2. **ADB (from PC):** Enable USB or Wireless debugging in Developer options and run:
    ```bash
    adb shell pm grant io.github.villena.topupbattery android.permission.WRITE_SECURE_SETTINGS

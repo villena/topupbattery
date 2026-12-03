@@ -41,6 +41,7 @@
     <string name="shizuku_status_ready">Shizuku detected and ready to grant the permission.</string>
     <string name="shizuku_status_need_auth">Shizuku active. Tap to authorize and grant the permission.</string>
     <string name="btn_install_shizuku">Install Shizuku (Google Play)</string>
+    <string name="btn_open_shizuku">Open Shizuku</string>
     <string name="btn_grant_shizuku">Grant with Shizuku</string>
 
     <string name="adb_section_title">Option 2: Using ADB (from PC)</string>
@@ -52,7 +53,7 @@
     <string name="grant_error_toast">Could not grant permission: %1$s</string>
 
     <string name="toast_100_activated">Battery will charge to 100% for the next 24 hours</string>
-    <string name="toast_100_deactivated">Next 100% charge has been turned off</string>
+    <string name="toast_100_deactivated">100% charge canceled. Returning to 80% limit.</string>
 
     <!-- Notifications -->
     <string name="notif_channel_override_name">100% Charge (24 h)</string>
@@ -61,7 +62,7 @@
     <string name="notif_channel_alert_desc">Notifies you if battery settings are changed manually while the timer is active.</string>
 
     <string name="notif_override_title">100% charge active</string>
-    <string name="notif_override_text">Full charge until %1$s</string>
+    <string name="notif_override_text">100%% charge until %1$s</string>
     <string name="notif_action_cancel">Cancel and return to 80%</string>
     <string name="remaining_time_format">%1$d h %2$02d min</string>
 
@@ -72,6 +73,7 @@
     <string name="welcome_title">The welcome message</string>
     <string name="welcome_what_does_title">What it does</string>
     <string name="welcome_what_does_body">Temporarily switches Android\'s native charging limit setting from 80% to 100%.</string>
+    <string name="welcome_sync_important">Important: manage your charging optimization from TopUp Battery rather than Android System Settings so the app stays in sync (otherwise, Shizuku must be running for the app to read changes made in System Settings).</string>
     <string name="welcome_what_not_title">What it does NOT do</string>
     <string name="welcome_what_not_body">It does not require root access, does not permanently modify system files, and does not access your personal data.</string>
     <string name="welcome_permissions_title">Permissions needed</string>
@@ -85,7 +87,7 @@
     <string name="about_app_version_prefix">TopUp Battery · v%1$s · </string>
     <string name="about_github_label">GitHub</string>
     <string name="about_website_label">Website</string>
-    <string name="about_disclaimer">TopUp is an independent tool not affiliated with Google LLC. Use it at your own risk; the developer is not responsible for any changes in system or battery behavior.</string>
+    <string name="about_disclaimer">TopUp Battery is an independent tool not affiliated with Google LLC. Use it at your own risk; the developer is not responsible for any changes in system or battery behavior.</string>
     <string name="about_system_note">Because this relies on an internal operating system setting, a future Android update from Google could change how this parameter behaves or remove it.</string>
     <string name="about_link_privacy">Privacy policy</string>
     <string name="about_link_license">App license</string>
@@ -107,4 +109,22 @@
     <string name="about_btn_copy_diagnostic">Copy diagnostic info</string>
     <string name="about_diagnostic_copied_toast">Diagnostic info copied</string>
     <string name="about_btn_close">Close</string>
+
+    <!-- Charging optimization settings screen -->
+    <string name="cd_charging_optimization_settings">Charging optimization settings</string>
+    <string name="cd_navigate_up">Navigate up</string>
+    <string name="charging_opt_title">Charging optimization</string>
+    <string name="charging_opt_use_toggle">Use charging optimization</string>
+    <string name="charging_opt_adaptive_title">Adaptive charging</string>
+    <string name="charging_opt_adaptive_desc">Use your habits to extend battery lifespan by charging steadily to 100% before you wake up</string>
+    <string name="charging_opt_limit_80_title">Limit to 80%</string>
+    <string name="charging_opt_limit_80_desc">Phone will only charge up to 80% capacity to extend battery lifespan</string>
+    <string name="charging_opt_sync_notice">Manage your charging optimization here rather than in Android System Settings. Android restricts third-party apps from reading manual changes made in System Settings unless Shizuku is running.</string>
+    <string name="charging_opt_mode_off">Off</string>
+    <string name="charging_opt_mode_hours">%1$s · %2$d h</string>
+    <string name="main_sync_notice">Change charging optimization from the card above rather than Android Settings so TopUp Battery stays in sync.</string>
+    <string name="charging_opt_override_warning">A 24-hour 100% charge is currently active. Changing this setting will cancel the active timer.</string>
+    <string name="adb_sync_dialog_title">Select your current charging mode (ADB setup)</string>
+    <string name="adb_sync_dialog_note">The selected configuration will be applied regardless of your current settings.</string>
+    <string name="adb_sync_dialog_confirm">Apply</string>
 </resources>

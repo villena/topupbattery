@@ -9,13 +9,13 @@
         android:pivotY="54"
         android:scaleX="0.8"
         android:scaleY="0.8">
-        <!-- 80% inferior -->
+        <!-- Bottom 80% with smooth wavy top edge (y=46) -->
         <path
             android:fillColor="#475569"
-            android:pathData="M38,44 H70 V76 C70,79.3 67.3,82 64,82 H44 C40.7,82 38,79.3 38,76 Z" />
-        <!-- 20% superior + borne -->
+            android:pathData="M38,46 C43,43.8 49,43.8 54,46 C59,48.2 65,48.2 70,46 V76 C70,79.3 67.3,82 64,82 H44 C40.7,82 38,79.3 38,76 Z" />
+        <!-- Top 20% + terminal with smooth wavy bottom edge (y=46) -->
         <path
             android:fillColor="#3EE67A"
-            android:pathData="M48,26 H60 C61.1,26 62,26.9 62,28 V31 H64 C67.3,31 70,33.7 70,37 V44 H38 V37 C38,33.7 40.7,31 44,31 H46 V28 C46,26.9 46.9,26 48,26 Z" />
+            android:pathData="M48,26 H60 C61.1,26 62,26.9 62,28 V31 H64 C67.3,31 70,33.7 70,37 V46 C65,48.2 59,48.2 54,46 C49,43.8 43,43.8 38,46 V37 C38,33.7 40.7,31 44,31 H46 V28 C46,26.9 46.9,26 48,26 Z" />
     </group>
 </vector>

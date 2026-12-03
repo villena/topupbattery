@@ -137,6 +137,11 @@ object NotificationHelper {
         return context.getString(R.string.remaining_time_format, hours, minutes)
     }
 
+    fun formatRemainingHours(deadlineMillis: Long): Long {
+        val diff = (deadlineMillis - System.currentTimeMillis()).coerceAtLeast(0L)
+        return ((diff + 3_599_999L) / 3_600_000L).coerceAtLeast(1L)
+    }
+
     fun hasPostNotificationsPermission(context: Context): Boolean =
         ContextCompat.checkSelfPermission(
             context,

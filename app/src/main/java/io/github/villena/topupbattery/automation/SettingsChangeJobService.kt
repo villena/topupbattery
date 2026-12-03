@@ -13,9 +13,9 @@ import android.provider.Settings
 import io.github.villena.topupbattery.data.ChargeLimitRepository
 
 /**
- * Monitoriza en segundo plano cambios en Settings.Secure.charge_optimization_mode
- * sin consumo de batería. Si el usuario cambia la configuración de batería
- * mientras la carga al 100 % durante 24 h está activa, cancela el temporizador y notifica.
+ * Monitors changes to Settings.Secure.charge_optimization_mode in the background
+ * with no battery drain. If the user changes the battery configuration while
+ * the 24h 100% charge is active, cancels the timer and notifies the user.
  */
 class SettingsChangeJobService : JobService() {
 
@@ -24,7 +24,7 @@ class SettingsChangeJobService : JobService() {
         if (repository.isOneTime100Active) {
             val handledExternal = repository.checkAndHandleExternalChange()
             if (!handledExternal) {
-                // Sigue activa la carga al 100 %: reprogramamos para seguir vigilando
+                // 100% charge is still active: reschedule to keep monitoring
                 schedule(applicationContext)
             }
         }

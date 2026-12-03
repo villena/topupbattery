@@ -39,6 +39,7 @@
     }
 
     .topbar {
+      position: relative;
       max-width: 960px;
       margin: 0 auto;
       padding: 18px 20px;
@@ -81,6 +82,44 @@
     }
 
     .topbar-nav a:hover { color: var(--text); }
+
+    .nav-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .nav-toggle { display: inline-flex; }
+      .topbar-nav {
+        display: none;
+        position: absolute;
+        top: calc(100% - 4px);
+        left: 20px;
+        right: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 10px;
+        background: var(--surface);
+        border-radius: 16px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+        z-index: 40;
+      }
+      .topbar-nav.is-open { display: flex; }
+      .topbar-nav a {
+        padding: 10px 14px;
+        border-radius: 10px;
+      }
+      .topbar-nav a:hover { background: var(--surface-alt); }
+    }
 
     .container {
       max-width: 820px;
@@ -163,8 +202,13 @@
       <img src="icon.svg" alt="TopUp Battery" />
       <span>TopUp Battery <span class="topbar-sub">for Pixel</span></span>
     </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </button>
     <nav class="topbar-nav">
       <a href="index.html">Home</a>
+      <a href="guide.html">User Guide</a>
       <a href="docs.html">Documentation</a>
       <a href="https://github.com/villena/topupbattery">GitHub</a>
       <a href="index.html#faq">FAQ</a>
@@ -266,5 +310,6 @@
       })
       .catch(() => { /* Uses embedded fallback on GitHub Pages or file:// */ });
   </script>
+  <script src="nav.js" defer></script>
 </body>
 </html>

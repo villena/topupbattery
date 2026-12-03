@@ -11,15 +11,18 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
-import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.LinearInterpolator
 import androidx.core.content.ContextCompat
+import com.google.android.material.color.MaterialColors
 import io.github.villena.topupbattery.R
+import kotlin.math.PI
+import kotlin.math.sin
 
 /**
- * Ilustración vectorial de la batería estilo Ajustes de Pixel, reactiva al estado de carga:
- * - [State.DISABLED]: silueta completa en gris claro.
- * - [State.LIMIT_80]: 80 % inferior fijo en gris oscuro y 20 % superior en gris claro.
- * - [State.ONE_TIME_100]: 80 % inferior en gris oscuro y 20 % superior animándose en verde del 80 % al 100 %.
+ * Pixel Settings-style vector battery illustration, reactive to charging state:
+ * - [State.DISABLED]: static empty outline.
+ * - [State.LIMIT_80]: bottom 80% in system accent color with an animated wavy top edge.
+ * - [State.ONE_TIME_100]: wavy bottom 80% in system accent color + wavy top 20% animating in green to 100%, with a final checkmark and pause before restarting.
  */
 class BatteryIllustrationView @JvmOverloads constructor(
     context: Context,
@@ -34,32 +37,49 @@ class BatteryIllustrationView @JvmOverloads constructor(
     }
 
     private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.battery_empty_bg)
+        color = MaterialColors.getColor(
+            this@BatteryIllustrationView,
+            com.google.android.material.R.attr.colorSurfaceVariant
+        )
     }
 
     private val fill80Paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.battery_fill_80)
+        color = MaterialColors.getColor(
+            this@BatteryIllustrationView,
+            com.google.android.material.R.attr.colorPrimary
+        )
     }
 
     private val fillTopUpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ContextCompat.getColor(context, R.color.battery_fill_topup)
     }
 
+    private val checkPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = MaterialColors.getColor(
+            this@BatteryIllustrationView,
+            com.google.android.material.R.attr.colorOnPrimary
+        )
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+
     private val batteryPath = Path()
+    private val wavePath = Path()
+    private val checkPath = Path()
     private val batteryBounds = RectF()
     private var splitY = 0f
 
     private var state: State = State.DISABLED
-    private var topUpProgress = 0f
+    private var animFraction = 0f
 
-    private val animator = ValueAnimator.ofFloat(0f, 1.35f).apply {
-        duration = 1900L
+    private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+        duration = 3200L
         repeatCount = ValueAnimator.INFINITE
         repeatMode = ValueAnimator.RESTART
-        interpolator = AccelerateDecelerateInterpolator()
+        interpolator = LinearInterpolator()
         addUpdateListener { anim ->
-            val raw = anim.animatedValue as Float
-            topUpProgress = raw.coerceIn(0f, 1f)
+            animFraction = anim.animatedValue as Float
             invalidate()
         }
     }
@@ -67,6 +87,10 @@ class BatteryIllustrationView @JvmOverloads constructor(
     fun setState(newState: State) {
         if (state == newState) return
         state = newState
+        if (newState == State.ONE_TIME_100) {
+            animator.cancel()
+            animFraction = 0f
+        }
         updateAnimationState()
         invalidate()
     }
@@ -91,7 +115,7 @@ class BatteryIllustrationView @JvmOverloads constructor(
         val availW = (w - paddingLeft - paddingRight).coerceAtLeast(1).toFloat()
         val availH = (h - paddingTop - paddingBottom).coerceAtLeast(1).toFloat()
 
-        // Mismas proporciones que el icono de la app (32 x 56 en viewport 108 x 108)
+        // Same proportions as the app icon (32 x 56 in a 108 x 108 viewport)
         val scale = minOf(availW / DESIGN_WIDTH, availH / DESIGN_HEIGHT)
         val drawnW = DESIGN_WIDTH * scale
         val drawnH = DESIGN_HEIGHT * scale
@@ -104,7 +128,7 @@ class BatteryIllustrationView @JvmOverloads constructor(
         batteryBounds.set(left, top, right, bottom)
         splitY = top + SPLIT_Y_RATIO * drawnH
 
-        // Borne superior (x: 8..24, y: 0..6, esquinas superiores redondeadas)
+        // Top terminal (x: 8..24, y: 0..6, rounded top corners)
         val terminalRect = RectF(
             left + 8f * scale,
             top,
@@ -123,7 +147,7 @@ class BatteryIllustrationView @JvmOverloads constructor(
             Path.Direction.CW
         )
 
-        // Cuerpo principal (x: 0..32, y: 5..56, radio 6)
+        // Main body (x: 0..32, y: 5..56, radius 6)
         val bodyRect = RectF(
             left,
             top + 5f * scale,
@@ -132,6 +156,8 @@ class BatteryIllustrationView @JvmOverloads constructor(
         )
         val bodyRadius = 6f * scale
         batteryPath.addRoundRect(bodyRect, bodyRadius, bodyRadius, Path.Direction.CW)
+
+        checkPaint.strokeWidth = drawnW * 0.11f
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -141,53 +167,158 @@ class BatteryIllustrationView @JvmOverloads constructor(
         canvas.save()
         canvas.clipPath(batteryPath)
 
-        // Base vacía / desactivada
+        // Empty / disabled base
         canvas.drawRect(batteryBounds, emptyPaint)
 
-        if (state == State.LIMIT_80 || state == State.ONE_TIME_100) {
-            // 80 % inferior en gris oscuro
-            canvas.drawRect(
-                batteryBounds.left,
-                splitY,
-                batteryBounds.right,
-                batteryBounds.bottom,
-                fill80Paint
-            )
-        }
+        val waveAmplitude = (batteryBounds.width() * 0.045f).coerceAtLeast(2.5f)
+        val wavePhase = animFraction * (4f * PI.toFloat())
 
-        if (state == State.ONE_TIME_100 && topUpProgress > 0f) {
-            // 20 % superior + borne animándose en verde de abajo hacia arriba
-            val animatedTop = splitY - (splitY - batteryBounds.top) * topUpProgress
-            canvas.drawRect(
-                batteryBounds.left,
-                animatedTop,
-                batteryBounds.right,
-                splitY,
-                fillTopUpPaint
+        if (state == State.ONE_TIME_100) {
+            val (topUpProgress, checkProgress) = computeOneTimeValues()
+
+            if (topUpProgress > 0f) {
+                val animatedTop = splitY - (splitY - batteryBounds.top) * topUpProgress
+                if (topUpProgress >= 0.995f) {
+                    canvas.drawRect(
+                        batteryBounds.left,
+                        batteryBounds.top,
+                        batteryBounds.right,
+                        splitY + waveAmplitude * 2f,
+                        fillTopUpPaint
+                    )
+                } else {
+                    buildHorizontalWaveFillPath(
+                        topY = animatedTop,
+                        bottomY = splitY + waveAmplitude * 2f,
+                        amplitude = waveAmplitude,
+                        phase = wavePhase + PI.toFloat() * 0.5f
+                    )
+                    canvas.drawPath(wavePath, fillTopUpPaint)
+                }
+            }
+
+            // Main 80% block with wavy top edge above the green top-off start
+            buildHorizontalWaveFillPath(
+                topY = splitY,
+                bottomY = batteryBounds.bottom,
+                amplitude = waveAmplitude,
+                phase = wavePhase
             )
+            canvas.drawPath(wavePath, fill80Paint)
+
+            if (checkProgress > 0f) {
+                drawCheckmark(canvas, checkProgress)
+            }
+        } else if (state == State.LIMIT_80) {
+            buildHorizontalWaveFillPath(
+                topY = splitY,
+                bottomY = batteryBounds.bottom,
+                amplitude = waveAmplitude,
+                phase = wavePhase
+            )
+            canvas.drawPath(wavePath, fill80Paint)
         }
 
         canvas.restore()
     }
 
+    private fun computeOneTimeValues(): Pair<Float, Float> {
+        val t = animFraction
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            return 1f to 1f
+        }
+        val topUp = when {
+            t < 0.52f -> easeInOut(t / 0.52f)
+            t < 0.90f -> 1f
+            else -> 1f - (t - 0.90f) / 0.10f
+        }
+        val check = when {
+            t in 0.54f..0.64f -> easeInOut((t - 0.54f) / 0.10f)
+            t in 0.64f..0.88f -> 1f
+            else -> 0f
+        }
+        return topUp to check
+    }
+
+    private fun buildHorizontalWaveFillPath(
+        topY: Float,
+        bottomY: Float,
+        amplitude: Float,
+        phase: Float
+    ) {
+        wavePath.reset()
+        val left = batteryBounds.left
+        val right = batteryBounds.right
+        val width = batteryBounds.width()
+        val cycles = 1.6f
+        val steps = 24
+
+        wavePath.moveTo(left, bottomY)
+        for (i in 0..steps) {
+            val frac = i.toFloat() / steps
+            val x = left + width * frac
+            val waveOffset = amplitude * sin(frac * cycles * 2f * PI.toFloat() + phase)
+            wavePath.lineTo(x, topY + waveOffset)
+        }
+        wavePath.lineTo(right, bottomY)
+        wavePath.close()
+    }
+
+    private fun drawCheckmark(canvas: Canvas, progress: Float) {
+        val centerX = batteryBounds.centerX()
+        val centerY = (splitY + batteryBounds.bottom) / 2f
+        val size = batteryBounds.width() * 0.34f
+
+        val startX = centerX - size * 0.55f
+        val startY = centerY + size * 0.05f
+        val midX = centerX - size * 0.12f
+        val midY = centerY + size * 0.48f
+        val endX = centerX + size * 0.65f
+        val endY = centerY - size * 0.42f
+
+        checkPath.reset()
+        checkPath.moveTo(startX, startY)
+        if (progress <= 0.4f) {
+            val seg = progress / 0.4f
+            checkPath.lineTo(
+                startX + (midX - startX) * seg,
+                startY + (midY - startY) * seg
+            )
+        } else {
+            val seg = (progress - 0.4f) / 0.6f
+            checkPath.lineTo(midX, midY)
+            checkPath.lineTo(
+                midX + (endX - midX) * seg,
+                midY + (endY - midY) * seg
+            )
+        }
+        canvas.drawPath(checkPath, checkPaint)
+    }
+
+    private fun easeInOut(x: Float): Float {
+        val c = x.coerceIn(0f, 1f)
+        return c * c * (3f - 2f * c)
+    }
+
     private fun updateAnimationState() {
-        if (state == State.ONE_TIME_100 && isAttachedToWindow) {
+        val shouldAnimate = (state == State.LIMIT_80 || state == State.ONE_TIME_100) && isAttachedToWindow
+        if (shouldAnimate) {
             if (ValueAnimator.areAnimatorsEnabled()) {
                 if (!animator.isStarted) {
                     animator.start()
                 }
             } else {
-                topUpProgress = 1f
+                invalidate()
             }
         } else {
             animator.cancel()
-            topUpProgress = 0f
+            animFraction = 0f
         }
     }
 
     companion object {
         private const val DESIGN_WIDTH = 32f
         private const val DESIGN_HEIGHT = 56f
-        private const val SPLIT_Y_RATIO = 18f / 56f
+        private const val SPLIT_Y_RATIO = 20f / 56f
     }
 }

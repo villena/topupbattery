@@ -41,6 +41,7 @@
     <string name="shizuku_status_ready">Shizuku detectado y listo para conceder el permiso.</string>
     <string name="shizuku_status_need_auth">Shizuku activo. Pulsa para autorizar y conceder el permiso.</string>
     <string name="btn_install_shizuku">Instalar Shizuku (Google Play)</string>
+    <string name="btn_open_shizuku">Abrir Shizuku</string>
     <string name="btn_grant_shizuku">Conceder con Shizuku</string>
 
     <string name="adb_section_title">Opción 2: Mediante ADB (desde PC)</string>
@@ -52,7 +53,7 @@
     <string name="grant_error_toast">No se pudo conceder el permiso: %1$s</string>
 
     <string name="toast_100_activated">La batería se cargará al 100 % durante las próximas 24 horas</string>
-    <string name="toast_100_deactivated">Se ha desactivado la próxima carga al 100 %</string>
+    <string name="toast_100_deactivated">Carga al 100 % cancelada. Vuelve el límite al 80 %.</string>
 
     <!-- Notificaciones -->
     <string name="notif_channel_override_name">Carga al 100 % (24 h)</string>
@@ -61,7 +62,7 @@
     <string name="notif_channel_alert_desc">Avisa si cambias los ajustes de batería manualmente mientras el temporizador está activo.</string>
 
     <string name="notif_override_title">Carga al 100 % activa</string>
-    <string name="notif_override_text">Carga completa hasta las %1$s</string>
+    <string name="notif_override_text">Carga al 100 %% hasta las %1$s</string>
     <string name="notif_action_cancel">Cancelar y volver al 80 %</string>
     <string name="remaining_time_format">%1$d h %2$02d min</string>
 
@@ -72,6 +73,7 @@
     <string name="welcome_title">El mensaje de bienvenida</string>
     <string name="welcome_what_does_title">Qué hace</string>
     <string name="welcome_what_does_body">Permite cambiar temporalmente el ajuste nativo de límite de carga de Android del 80% al 100%.</string>
+    <string name="welcome_sync_important">Importante: gestiona la optimización de carga desde TopUp Battery en lugar de hacerlo en los Ajustes de Android para mantener la app sincronizada (de lo contrario, Shizuku deberá estar activo para que la app pueda leer los cambios hechos en Ajustes).</string>
     <string name="welcome_what_not_title">Qué NO hace</string>
     <string name="welcome_what_not_body">No requiere acceso root, no modifica archivos del sistema de forma permanente ni accede a tus datos personales.</string>
     <string name="welcome_permissions_title">Qué permisos necesita</string>
@@ -85,7 +87,7 @@
     <string name="about_app_version_prefix">TopUp Battery · v%1$s · </string>
     <string name="about_github_label">GitHub</string>
     <string name="about_website_label">Web</string>
-    <string name="about_disclaimer">TopUp es una herramienta independiente no afiliada a Google LLC. Úsala bajo tu propia responsabilidad; el desarrollador no se hace responsable de posibles cambios en el comportamiento del sistema o la batería.</string>
+    <string name="about_disclaimer">TopUp Battery es una herramienta independiente no afiliada a Google LLC. Úsala bajo tu propia responsabilidad; el desarrollador no se hace responsable de posibles cambios en el comportamiento del sistema o la batería.</string>
     <string name="about_system_note">Al tratarse de un ajuste interno del sistema operativo, una futura actualización de Android por parte de Google podría cambiar o eliminar el comportamiento de dicho parámetro.</string>
     <string name="about_link_privacy">Política de privacidad</string>
     <string name="about_link_license">Licencia de la app</string>
@@ -101,4 +103,22 @@
     <string name="about_btn_copy_diagnostic">Copiar info de diagnóstico</string>
     <string name="about_diagnostic_copied_toast">Información de diagnóstico copiada</string>
     <string name="about_btn_close">Cerrar</string>
+
+    <!-- Pantalla de configuración de optimización de la carga -->
+    <string name="cd_charging_optimization_settings">Ajustes de optimización de la carga</string>
+    <string name="cd_navigate_up">Volver</string>
+    <string name="charging_opt_title">Optimización de la carga</string>
+    <string name="charging_opt_use_toggle">Usar optimización de la carga</string>
+    <string name="charging_opt_adaptive_title">Carga inteligente</string>
+    <string name="charging_opt_adaptive_desc">Usa tus hábitos para alargar la vida útil de la batería cargando de forma constante hasta el 100 % antes de despertarte</string>
+    <string name="charging_opt_limit_80_title">Limitar al 80 %</string>
+    <string name="charging_opt_limit_80_desc">El teléfono solo se cargará hasta el 80 % de su capacidad para alargar la vida útil de la batería</string>
+    <string name="charging_opt_sync_notice">Gestiona la optimización de carga desde aquí en lugar de hacerlo en los Ajustes de Android. El sistema impide a las apps leer cambios manuales hechos en Ajustes salvo que Shizuku esté activo.</string>
+    <string name="charging_opt_mode_off">Desactivada</string>
+    <string name="charging_opt_mode_hours">%1$s · %2$d h</string>
+    <string name="main_sync_notice">Cambia la optimización de carga desde la tarjeta superior en lugar de hacerlo en los Ajustes de Android para mantener la app sincronizada.</string>
+    <string name="charging_opt_override_warning">Hay una carga al 100 % durante 24 h activa. Cambiar este ajuste cancelará el temporizador actual.</string>
+    <string name="adb_sync_dialog_title">Elige tu modo de carga actual (configuración ADB)</string>
+    <string name="adb_sync_dialog_note">Se aplicará la configuración seleccionada independientemente de tu configuración actual.</string>
+    <string name="adb_sync_dialog_confirm">Aplicar</string>
 </resources>

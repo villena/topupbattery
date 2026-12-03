@@ -26,8 +26,8 @@ object ShizukuPermissionHelper {
         isShizukuRunning() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
 
     /**
-     * Concede android.permission.WRITE_SECURE_SETTINGS ejecutando `pm grant`
-     * mediante el proceso privilegiado de Shizuku (compatible con Android 15 y 16).
+     * Grants android.permission.WRITE_SECURE_SETTINGS by running `pm grant`
+     * through Shizuku's privileged process (compatible with Android 15 and 16).
      */
     fun grantWriteSecureSettings(context: Context): Result<Unit> = runCatching {
         check(isShizukuRunning()) { "El servicio de Shizuku no está en ejecución." }
@@ -40,6 +40,33 @@ object ShizukuPermissionHelper {
             Manifest.permission.WRITE_SECURE_SETTINGS
         )
 
+        val process = invokeNewProcess(command)
+        val exitCode = process.waitFor()
+        if (exitCode != 0) {
+            val stderr = process.errorStream.bufferedReader().use { it.readText() }.trim()
+            error(stderr.ifEmpty { "pm grant devolvió el código $exitCode" })
+        }
+    }
+
+    /**
+     * Reads an integer from `Settings.Secure` via `settings get secure` using Shizuku.
+     * Required on non-`testOnly` builds when Android blocks `@hide` keys without `@Readable`.
+     */
+    fun readSecureInt(key: String): Result<Int> = runCatching {
+        check(isShizukuRunning()) { "El servicio de Shizuku no está en ejecución." }
+        check(hasShizukuPermission()) { "La app no tiene permiso de Shizuku." }
+
+        val process = invokeNewProcess(arrayOf("settings", "get", "secure", key))
+        val stdout = process.inputStream.bufferedReader().use { it.readText() }.trim()
+        val exitCode = process.waitFor()
+        if (exitCode != 0) {
+            val stderr = process.errorStream.bufferedReader().use { it.readText() }.trim()
+            error(stderr.ifEmpty { "settings get devolvió el código $exitCode" })
+        }
+        stdout.toIntOrNull() ?: 0
+    }
+
+    private fun invokeNewProcess(command: Array<String>): Process {
         val newProcessMethod = Shizuku::class.java.getDeclaredMethod(
             "newProcess",
             Array<String>::class.java,
@@ -48,12 +75,6 @@ object ShizukuPermissionHelper {
         ).apply {
             isAccessible = true
         }
-
-        val process = newProcessMethod.invoke(null, command, null, null) as Process
-        val exitCode = process.waitFor()
-        if (exitCode != 0) {
-            val stderr = process.errorStream.bufferedReader().use { it.readText() }.trim()
-            error(stderr.ifEmpty { "pm grant devolvió el código $exitCode" })
-        }
+        return newProcessMethod.invoke(null, command, null, null) as Process
     }
 }

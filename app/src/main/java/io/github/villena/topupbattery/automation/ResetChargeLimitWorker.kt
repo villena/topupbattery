@@ -9,8 +9,8 @@ import androidx.work.WorkerParameters
 import io.github.villena.topupbattery.data.ChargeLimitRepository
 
 /**
- * Restaura la configuración anterior de batería cuando se cumplen las 24 horas
- * de carga al 100 % (si no fue cancelada ni cambiada externamente antes).
+ * Restores the previous battery configuration after the 24-hour 100% charge
+ * expires (if it was not canceled or changed externally beforehand).
  */
 class ResetChargeLimitWorker(
     appContext: Context,

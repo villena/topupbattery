@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TopUp Battery for Pixel</title>
-  <meta name="description" content="Temporarily charge your Google Pixel to 100% for 24 hours, then automatically return to the 80% charging limit." />
+  <meta name="description"
+    content="Temporarily charge your Google Pixel to 100% for 24 hours, then automatically return to the 80% charging limit." />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <style>
     :root {
@@ -43,7 +45,11 @@
       }
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     html {
       scroll-behavior: smooth;
@@ -58,6 +64,7 @@
     }
 
     .topbar {
+      position: relative;
       max-width: 960px;
       margin: 0 auto;
       padding: 18px 20px;
@@ -101,7 +108,57 @@
       font-weight: 500;
     }
 
-    .topbar-nav a:hover { color: var(--text); }
+    .topbar-nav a:hover {
+      color: var(--text);
+    }
+
+    .nav-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .nav-toggle {
+        display: inline-flex;
+      }
+
+      .topbar-nav {
+        display: none;
+        position: absolute;
+        top: calc(100% - 4px);
+        left: 20px;
+        right: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 10px;
+        background: var(--surface);
+        border-radius: 16px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+        z-index: 40;
+      }
+
+      .topbar-nav.is-open {
+        display: flex;
+      }
+
+      .topbar-nav a {
+        padding: 10px 14px;
+        border-radius: 10px;
+      }
+
+      .topbar-nav a:hover {
+        background: var(--surface-alt);
+      }
+    }
 
     .container {
       max-width: 960px;
@@ -163,7 +220,10 @@
     }
 
     @media (max-width: 900px) {
-      .hero-tagline { margin-left: auto; margin-right: auto; }
+      .hero-tagline {
+        margin-left: auto;
+        margin-right: auto;
+      }
     }
 
     .store-actions {
@@ -286,14 +346,90 @@
       margin-bottom: 4px;
     }
 
-    .battery-stage.animating .topup-rect {
-      animation: fillTopUp 1.9s ease-in-out infinite;
+    .battery-stage.animating .wave-80 {
+      animation: waveSlide 1.6s linear infinite;
+    }
+
+    .battery-stage.animating .topup-group {
+      animation: fillTopUp 3.2s ease-in-out infinite;
+    }
+
+    .battery-stage.animating .wave-topup {
+      animation: waveSlideReverse 1.6s linear infinite;
+    }
+
+    .battery-stage.animating .demo-check {
+      stroke-dasharray: 22;
+      stroke-dashoffset: 22;
+      animation: drawCheck 3.2s ease-in-out infinite;
+    }
+
+    @keyframes waveSlide {
+      0% {
+        transform: translateX(0px);
+      }
+
+      100% {
+        transform: translateX(-32px);
+      }
+    }
+
+    @keyframes waveSlideReverse {
+      0% {
+        transform: translateX(-32px);
+      }
+
+      100% {
+        transform: translateX(0px);
+      }
     }
 
     @keyframes fillTopUp {
-      0% { y: 18px; height: 0px; }
-      72% { y: 0px; height: 18px; }
-      100% { y: 0px; height: 18px; }
+      0% {
+        transform: translateY(22px);
+        opacity: 1;
+      }
+
+      52% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+
+      90% {
+        transform: translateY(-4px);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(22px);
+        opacity: 0.25;
+      }
+    }
+
+    @keyframes drawCheck {
+
+      0%,
+      53% {
+        stroke-dashoffset: 22;
+        opacity: 0;
+      }
+
+      54% {
+        stroke-dashoffset: 22;
+        opacity: 1;
+      }
+
+      64%,
+      88% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+
+      92%,
+      100% {
+        stroke-dashoffset: 0;
+        opacity: 0;
+      }
     }
 
     .screenshots-grid {
@@ -423,7 +559,7 @@
       font-size: 0.88rem;
     }
 
-    :not(pre):not(.code-box) > code {
+    :not(pre):not(.code-box)>code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.84em;
       background: var(--surface-alt);
@@ -455,11 +591,15 @@
     }
 
     @media (max-width: 860px) {
-      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     @media (max-width: 520px) {
-      .features-grid { grid-template-columns: 1fr; }
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .feature-svg-bg {
@@ -571,7 +711,7 @@
       opacity: 1;
     }
 
-    .faq-answer > p {
+    .faq-answer>p {
       overflow: hidden;
       margin-top: 0;
       padding-top: 10px;
@@ -677,17 +817,34 @@
       font-weight: 500;
     }
 
-    footer a:hover { text-decoration: underline; }
+    footer a:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
+
 <body>
   <header class="topbar">
     <a class="topbar-brand" href="index.html">
       <img src="icon.svg" alt="TopUp Battery" />
       <span>TopUp Battery <span class="topbar-sub">for Pixel</span></span>
     </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="17" x2="20" y2="17" />
+      </svg>
+      <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" style="display:none">
+        <line x1="6" y1="6" x2="18" y2="18" />
+        <line x1="18" y1="6" x2="6" y2="18" />
+      </svg>
+    </button>
     <nav class="topbar-nav">
       <a href="#setup">Setup</a>
+      <a href="guide.html">User Guide</a>
       <a href="docs.html">Documentation</a>
       <a href="https://github.com/villena/topupbattery">GitHub</a>
       <a href="#faq">FAQ</a>
@@ -706,13 +863,16 @@
         </p>
         <div class="store-actions">
           <div class="store-slot">
-            <a class="store-badge" href="https://github.com/villena/topupbattery/releases" aria-label="Get it on GitHub">
-              <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" />
+            <a class="store-badge" href="https://github.com/villena/topupbattery/releases"
+              aria-label="Get it on GitHub">
+              <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png"
+                alt="Get it on GitHub" />
             </a>
           </div>
           <div class="store-slot">
             <span class="store-badge is-disabled" aria-disabled="true">
-              <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play (Coming soon)" />
+              <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+                alt="Get it on Google Play (Coming soon)" />
             </span>
             <span class="coming-soon">Coming soon</span>
           </div>
@@ -724,7 +884,8 @@
           </div>
           <div class="store-slot">
             <span class="store-badge is-disabled" aria-disabled="true">
-              <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium (Coming soon)" />
+              <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"
+                alt="Get it on Obtainium (Coming soon)" />
             </span>
             <span class="coming-soon">Coming soon</span>
           </div>
@@ -742,8 +903,16 @@
             </defs>
             <g clip-path="url(#demo-battery-clip)">
               <rect x="0" y="0" width="32" height="56" fill="var(--battery-empty)" />
-              <rect x="0" y="18" width="32" height="38" fill="var(--battery-80)" />
-              <rect class="topup-rect" x="0" y="18" width="32" height="0" fill="var(--accent)" />
+              <g class="topup-group">
+                <path class="wave-topup"
+                  d="M0,2 C4,0.4 12,0.4 16,2 C20,3.6 28,3.6 32,2 C36,0.4 44,0.4 48,2 C52,3.6 60,3.6 64,2 V30 H0 Z"
+                  fill="var(--accent)" />
+              </g>
+              <path class="wave-80"
+                d="M0,20 C4,18.4 12,18.4 16,20 C20,21.6 28,21.6 32,20 C36,18.4 44,18.4 48,20 C52,21.6 60,21.6 64,20 V56 H0 Z"
+                fill="var(--battery-80)" />
+              <path class="demo-check" d="M10.2,38.5 L14.2,42.5 L22.2,34.2" fill="none" stroke="#ffffff"
+                stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
             </g>
           </svg>
           <p class="stage-text">
@@ -805,7 +974,8 @@
       <div class="screenshots-grid">
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
               <rect x="6" y="2" width="12" height="20" rx="2.5" />
               <line x1="11" y1="18" x2="13" y2="18" />
             </svg>
@@ -815,7 +985,8 @@
         </figure>
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
               <rect x="6" y="2" width="12" height="20" rx="2.5" />
               <line x1="11" y1="18" x2="13" y2="18" />
             </svg>
@@ -825,7 +996,8 @@
         </figure>
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
               <rect x="6" y="2" width="12" height="20" rx="2.5" />
               <line x1="11" y1="18" x2="13" y2="18" />
             </svg>
@@ -835,7 +1007,8 @@
         </figure>
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
               <rect x="6" y="2" width="12" height="20" rx="2.5" />
               <line x1="11" y1="18" x2="13" y2="18" />
             </svg>
@@ -853,7 +1026,8 @@
       <div class="features-grid">
         <article class="step-card">
           <div class="step-num-col" aria-hidden="true">
-            <svg class="feature-svg-bg bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="feature-svg-bg bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
               <path d="M13 3L5 14h6l-1 7 8-11h-6l1-7z" />
             </svg>
           </div>
@@ -864,7 +1038,8 @@
         </article>
         <article class="step-card">
           <div class="step-num-col" aria-hidden="true">
-            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="13" r="8" />
               <path d="M12 9v4l2.5 2.5" />
               <path d="M9 2h6" />
@@ -878,7 +1053,8 @@
         </article>
         <article class="step-card">
           <div class="step-num-col" aria-hidden="true">
-            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="11" width="16" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
             </svg>
@@ -890,7 +1066,8 @@
         </article>
         <article class="step-card">
           <div class="step-num-col" aria-hidden="true">
-            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="9" />
               <path d="M3 12h18" />
               <path d="M12 3a14 14 0 0 1 0 18" />
@@ -913,7 +1090,8 @@
         </p>
         <div class="code-row">
           <div class="code-box">
-            <code id="adbCmd">adb shell pm grant io.github.villena.topupbattery android.permission.WRITE_SECURE_SETTINGS</code>
+            <code
+              id="adbCmd">adb shell pm grant io.github.villena.topupbattery android.permission.WRITE_SECURE_SETTINGS</code>
           </div>
           <button class="copy-btn" id="copyBtn">Copy</button>
         </div>
@@ -927,23 +1105,47 @@
       <div class="faq-list">
         <details class="faq-item">
           <summary>Why do I need TopUp Battery?</summary>
-          <div class="faq-answer"><p>Pixel’s 80% charging limit is great for daily battery health, but if you turn it off in Android Settings before a trip or long day, it stays off until you remember to switch it back. TopUp Battery lets you charge to 100% for 24 hours with a single tap and automatically restores your 80% limit afterward.</p></div>
+          <div class="faq-answer">
+            <p>Pixel’s 80% charging limit is great for daily battery health, but if you turn it off in Android Settings
+              before a trip or long day, it stays off until you remember to switch it back. TopUp Battery lets you
+              charge to 100% for 24 hours with a single tap and automatically restores your 80% limit afterward.</p>
+          </div>
         </details>
         <details class="faq-item">
           <summary>Do I need root, and what is Shizuku?</summary>
-          <div class="faq-answer"><p>No root is required. TopUp Battery only needs <code>WRITE_SECURE_SETTINGS</code>, which you grant once via ADB or <strong>Shizuku</strong>—a trusted, open-source tool that uses Android’s built-in Wireless debugging to grant the permission directly on your phone. Once granted, you can stop or uninstall Shizuku.</p></div>
+          <div class="faq-answer">
+            <p>No root is required. TopUp Battery only needs <code>WRITE_SECURE_SETTINGS</code>, which you grant once
+              via ADB or <strong>Shizuku</strong>—a trusted, open-source tool that uses Android’s built-in Wireless
+              debugging to grant the permission directly on your phone. Once granted, you can stop or uninstall Shizuku.
+            </p>
+          </div>
         </details>
         <details class="faq-item">
           <summary>Why does the app show "80% limit disabled"?</summary>
-          <div class="faq-answer"><p>The 24-hour 100% override only activates when your Pixel's native <strong>Limit to 80%</strong> mode is enabled. Turn it on first in <em>Settings &rarr; Battery &rarr; Charging optimization</em>.</p></div>
+          <div class="faq-answer">
+            <p>The 24-hour 100% override only activates when <strong>Limit to 80%</strong> is enabled. Tap <strong>Open
+                charging optimization</strong> (or the <strong>Charging optimization</strong> card) to turn on
+              <strong>Limit to 80%</strong> directly in TopUp Battery’s built-in Charging optimization screen.</p>
+          </div>
         </details>
         <details class="faq-item">
           <summary>What if I change battery settings manually or Android updates?</summary>
-          <div class="faq-answer"><p>If you change battery settings manually during the 24h window, TopUp Battery detects it, cancels the timer automatically, and notifies you. Note that because the app relies on internal system settings (<code>charge_optimization_mode</code>), a future Android update from Google could alter or restrict that parameter.</p></div>
+          <div class="faq-answer">
+            <p>Manage your charging optimization from TopUp Battery’s built-in Charging optimization screen so the app
+              always stays in sync—Android restricts third-party apps from reading manual changes made in System
+              Settings unless Shizuku is running. Note that because the app relies on internal system settings
+              (<code>charge_optimization_mode</code>), a future Android update from Google could alter or restrict that
+              parameter.</p>
+          </div>
         </details>
         <details class="faq-item">
           <summary>Is it free and does it collect any data?</summary>
-          <div class="faq-answer"><p>Yes, it is completely free and open-source with no ads or in-app purchases. It does not request the <code>INTERNET</code> permission, includes no tracking, and keeps all state strictly on your device. See the <a href="privacy.html" style="color: var(--text); font-weight: 500;">Privacy Policy</a> for details.</p></div>
+          <div class="faq-answer">
+            <p>Yes, it is completely free and open-source with no ads or in-app purchases. It does not request the
+              <code>INTERNET</code> permission, includes no tracking, and keeps all state strictly on your device. See
+              the <a href="privacy.html" style="color: var(--text); font-weight: 500;">Privacy Policy</a> for details.
+            </p>
+          </div>
         </details>
       </div>
     </section>
@@ -952,15 +1154,17 @@
       <div class="support-card">
         <div class="support-copy">
           <h2>Like the app? Top up the dev.</h2>
-          <p>Made for fun, kept free, and powered by questionable amounts of coffee. If you find it useful, any donation is greatly appreciated.</p>
+          <p>Made for fun, kept free, and powered by questionable amounts of coffee. If you find it useful, any donation
+            is greatly appreciated.</p>
         </div>
         <div class="support-actions">
-          <a class="support-img-btn" href="https://www.buymeacoffee.com/tu-usuario" target="_blank" rel="noopener">
+          <a class="support-img-btn" href="https://www.buymeacoffee.com/usuario" target="_blank" rel="noopener">
             <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" />
           </a>
-          <a class="support-btn paypal" href="https://paypal.me/tu-usuario" target="_blank" rel="noopener">
+          <a class="support-btn paypal" href="https://paypal.me/usuario" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" />
+              <path
+                d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" />
             </svg>
             <span>Top up via PayPal</span>
           </a>
@@ -1010,5 +1214,7 @@
       });
     });
   </script>
+  <script src="nav.js" defer></script>
 </body>
+
 </html>

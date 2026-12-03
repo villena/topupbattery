@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide · TopUp Battery for Pixel</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --text: #111827;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --accent: #16a34a;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1116;
+        --surface: #121a21;
+        --surface-alt: #18232c;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --border: #22303c;
+        --accent: #22c55e;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: relative;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .topbar-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+    }
+
+    .topbar-sub {
+      font-weight: 300;
+      color: var(--text-muted);
+    }
+
+    .topbar-nav {
+      display: flex;
+      gap: 18px;
+      font-size: 0.9rem;
+    }
+
+    .topbar-nav a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .topbar-nav a:hover,
+    .topbar-nav a.active { color: var(--text); }
+
+    .nav-toggle {
+      display: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    @media (max-width: 680px) {
+      .nav-toggle { display: inline-flex; }
+      .topbar-nav {
+        display: none;
+        position: absolute;
+        top: calc(100% - 4px);
+        left: 20px;
+        right: 20px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+        padding: 10px;
+        background: var(--surface);
+        border-radius: 16px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
+        z-index: 40;
+      }
+      .topbar-nav.is-open { display: flex; }
+      .topbar-nav a {
+        padding: 10px 14px;
+        border-radius: 10px;
+      }
+      .topbar-nav a:hover { background: var(--surface-alt); }
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 20px 64px;
+    }
+
+    .doc-card {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 32px;
+    }
+
+    .doc-card h1 {
+      font-size: 1.9rem;
+      margin-bottom: 10px;
+    }
+
+    .doc-card h2 {
+      font-size: 1.18rem;
+      margin: 26px 0 10px;
+    }
+
+    .doc-card h3 {
+      font-size: 1rem;
+      margin: 16px 0 8px;
+    }
+
+    .doc-card p, .doc-card li {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+    }
+
+    .doc-card p { margin-bottom: 10px; }
+    .doc-card ul, .doc-card ol { margin: 8px 0 12px 20px; }
+    .doc-card li { margin-bottom: 6px; }
+    .doc-card strong { color: var(--text); }
+
+    .doc-card a {
+      color: var(--text);
+      font-weight: 500;
+      text-decoration: underline;
+    }
+
+    .tip-box {
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    footer {
+      max-width: 820px;
+      margin: 0 auto 36px;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+    }
+
+    footer nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 680px) {
+      .doc-card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="topbar-brand" href="index.html">
+      <img src="icon.svg" alt="TopUp Battery" />
+      <span>TopUp Battery <span class="topbar-sub">for Pixel</span></span>
+    </a>
+    <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+      <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+    </button>
+    <nav class="topbar-nav">
+      <a href="index.html">Home</a>
+      <a class="active" href="guide.html">User Guide</a>
+      <a href="docs.html">Documentation</a>
+      <a href="https://github.com/villena/topupbattery">GitHub</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <article class="doc-card">
+      <h1>User Guide</h1>
+      <p>
+        Need to charge your Pixel to <strong>100%</strong> for a trip or a long day without forgetting to turn your <strong>80% limit</strong> back on?
+        TopUp Battery handles it for you automatically.
+      </p>
+
+      <h2>1. Install the App</h2>
+      <ol>
+        <li>Download the latest <code>.apk</code> from <a href="https://github.com/villena/topupbattery/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> on your Pixel.</li>
+        <li>Tap the downloaded file to install it (allow <strong>Install unknown apps</strong> if your browser asks).</li>
+      </ol>
+
+      <h2>2. One-Time Setup (No PC Needed)</h2>
+      <p>Android requires a one-time permission before the app can change your charging limit:</p>
+      <ol>
+        <li>Install and start <strong>Shizuku</strong> from Google Play.</li>
+        <li>Open <strong>TopUp Battery</strong>, read the welcome notice, and tap <strong>Accept and continue</strong>.</li>
+        <li>Tap <strong>Open Shizuku</strong> (if Shizuku isn’t running yet) or <strong>Grant with Shizuku</strong>.</li>
+      </ol>
+      <div class="tip-box">
+        Once granted, you don’t need to keep Shizuku running for daily use.<br />
+        Prefer using a PC with ADB? See the <a href="docs.html#setup">technical documentation</a>.
+      </div>
+
+      <h2>3. Daily Use</h2>
+      <ol>
+        <li>Open <strong>TopUp Battery</strong> and tap <strong>Charge to 100% for 24 hours</strong>.</li>
+        <li><em>(Optional)</em> Turn on <strong>Keep Adaptive Charging</strong> if you want your Pixel to still pace overnight charging while allowing 100%.</li>
+        <li>After <strong>24 hours</strong>, your Pixel automatically goes back to the <strong>80% limit</strong>.</li>
+      </ol>
+
+      <h3>Want to stop early?</h3>
+      <p>Tap <strong>Cancel and return to 80%</strong> inside the app, in the notification, or from the Quick Settings tile.</p>
+
+      <h3>Quick Settings Shortcut</h3>
+      <p>
+        After setup, tap <strong>Add Quick Settings tile</strong> on the main screen to pin <strong>Charge 100%</strong> to your notification shade.
+        Once added, that setup card disappears automatically.
+      </p>
+
+      <h2>4. Changing Your Charging Mode</h2>
+      <p>Need to switch between <strong>Limit to 80%</strong>, <strong>Adaptive charging</strong>, and <strong>Off</strong>?</p>
+      <ul>
+        <li>Always tap the <strong>Charging optimization</strong> card inside <strong>TopUp Battery</strong> instead of Android System Settings.</li>
+        <li>That keeps the app in sync without needing Shizuku running in the background.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="guide.html">User Guide</a>
+      <a href="docs.html">Documentation</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="license.html">License</a>
+      <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer">Contact</a>
+    </nav>
+    <p>TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
+    <p style="margin-top: 6px; font-size: 0.78rem;">Developed by <strong>Victor Villena</strong></p>
+  </footer>
+
+  <script src="nav.js" defer></script>
+</body>
+</html>

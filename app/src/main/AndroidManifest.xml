@@ -2,15 +2,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permiso privilegiado necesario para leer/escribir Settings.Secure.charge_optimization_mode -->
+    <!-- Privileged permission required to read/write Settings.Secure.charge_optimization_mode -->
     <uses-permission
         android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
 
-    <!-- Permiso para mostrar la notificación de carga al 100 % y avisos de cambio -->
+    <!-- Permission to show the 100% charge notification and change alerts -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Visibilidad de paquete para comprobar si Shizuku está instalado -->
+    <!-- Package visibility to check whether Shizuku is installed -->
     <queries>
         <package android:name="moe.shizuku.privileged.api" />
     </queries>
@@ -32,7 +32,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Mosaico de Ajustes Rápidos (Quick Settings Tile) -->
+        <activity
+            android:name=".ui.ChargingOptimizationActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.MainActivity" />
+
+        <!-- Quick Settings Tile -->
         <service
             android:name=".tile.ChargeLimitTileService"
             android:exported="true"
@@ -50,19 +55,19 @@
                 android:value="android.service.quicksettings.CATEGORY_UTILITIES" />
         </service>
 
-        <!-- Servicio JobScheduler para detectar cambios externos en Ajustes de batería -->
+        <!-- JobScheduler service to detect external changes in Battery Settings -->
         <service
             android:name=".automation.SettingsChangeJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- Receptor para el botón "Cancelar" de la notificación -->
+        <!-- Receiver for the notification "Cancel" action button -->
         <receiver
             android:name=".automation.ChargeActionReceiver"
             android:enabled="true"
             android:exported="false" />
 
-        <!-- Proveedor requerido por la API de Shizuku -->
+        <!-- Provider required by the Shizuku API -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"

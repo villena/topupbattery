@@ -30,6 +30,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
@@ -43,6 +44,7 @@ import io.github.villena.topupbattery.R
 import io.github.villena.topupbattery.data.BatteryOptimizationState
 import io.github.villena.topupbattery.data.ChargeLimitRepository
 import io.github.villena.topupbattery.databinding.ActivityMainBinding
+import io.github.villena.topupbattery.databinding.DialogAdbSyncBinding
 import io.github.villena.topupbattery.notification.NotificationHelper
 import io.github.villena.topupbattery.shizuku.ShizukuPermissionHelper
 import io.github.villena.topupbattery.tile.ChargeLimitTileService
@@ -52,6 +54,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var repository: ChargeLimitRepository
+    private var initialSyncDialog: AlertDialog? = null
 
     private val adbCommand: String by lazy {
         "adb shell pm grant $packageName ${Manifest.permission.WRITE_SECURE_SETTINGS}"
@@ -61,6 +64,17 @@ class MainActivity : AppCompatActivity() {
         override fun onChange(selfChange: Boolean) {
             repository.checkAndHandleExternalChange()
             refreshUi()
+        }
+    }
+
+    private val permissionPollHandler = Handler(Looper.getMainLooper())
+    private val permissionPollRunnable = object : Runnable {
+        override fun run() {
+            if (repository.hasWriteSecureSettings()) {
+                refreshUi()
+            } else {
+                permissionPollHandler.postDelayed(this, PERMISSION_POLL_INTERVAL_MS)
+            }
         }
     }
 
@@ -118,9 +132,13 @@ class MainActivity : AppCompatActivity() {
         repository.checkAndHandleExternalChange()
         registerSettingsObserver()
         refreshUi()
+        if (!repository.hasWriteSecureSettings()) {
+            startPermissionPolling()
+        }
     }
 
     override fun onPause() {
+        stopPermissionPolling()
         unregisterSettingsObserver()
         super.onPause()
     }
@@ -170,11 +188,7 @@ class MainActivity : AppCompatActivity() {
                     openShizukuInPlayStore()
                 }
                 !ShizukuPermissionHelper.isShizukuRunning() -> {
-                    Toast.makeText(
-                        this,
-                        R.string.shizuku_status_not_running,
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    openShizukuApp()
                 }
                 !ShizukuPermissionHelper.hasShizukuPermission() -> {
                     Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
@@ -188,12 +202,15 @@ class MainActivity : AppCompatActivity() {
         binding.btnCopyAdb.setOnClickListener {
             val clipboard = getSystemService(ClipboardManager::class.java)
             clipboard.setPrimaryClip(ClipData.newPlainText("ADB Command", adbCommand))
-            Toast.makeText(this, R.string.adb_copied_toast, Toast.LENGTH_SHORT).show()
         }
 
         binding.btnAcceptWelcome.setOnClickListener {
             repository.hasAcceptedWelcome = true
             refreshUi()
+        }
+
+        binding.cardChargingOptimization.setOnClickListener {
+            startActivity(Intent(this, ChargingOptimizationActivity::class.java))
         }
 
         setupAboutCard()
@@ -203,13 +220,18 @@ class MainActivity : AppCompatActivity() {
         updateAddTileButton()
 
         val hasPermission = repository.syncPermissionState()
+        if (hasPermission) {
+            stopPermissionPolling()
+        }
         val showWelcome = !hasPermission && !repository.hasAcceptedWelcome
 
         binding.cardWelcome.visibility = if (showWelcome) View.VISIBLE else View.GONE
         binding.cardSetupGuide.visibility = if (!hasPermission && !showWelcome) View.VISIBLE else View.GONE
         binding.cardBatteryIllustration.visibility = if (hasPermission) View.VISIBLE else View.GONE
+        binding.cardChargingOptimization.visibility = if (hasPermission) View.VISIBLE else View.GONE
         binding.cardMainStatus.visibility = if (hasPermission) View.VISIBLE else View.GONE
-        binding.cardQuickTile.visibility = if (showWelcome) View.GONE else View.VISIBLE
+        binding.cardQuickTile.visibility =
+            if (hasPermission && !repository.isTileAdded) View.VISIBLE else View.GONE
 
         if (!hasPermission) {
             binding.batteryIllustration.setState(BatteryIllustrationView.State.DISABLED)
@@ -219,7 +241,32 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        if (repository.needsInitialStateSync()) {
+            showInitialStateSyncDialog()
+        }
+
         val currentMode = repository.getBatteryOptimizationState()
+        binding.tvChargingOptMode.text = when {
+            repository.isOneTime100Active -> {
+                val baseModeLabel = getString(
+                    if (currentMode == BatteryOptimizationState.ADAPTIVE) {
+                        R.string.charging_opt_adaptive_title
+                    } else {
+                        R.string.charging_opt_mode_off
+                    }
+                )
+                getString(
+                    R.string.charging_opt_mode_hours,
+                    baseModeLabel,
+                    NotificationHelper.formatRemainingHours(repository.overrideDeadlineMillis)
+                )
+            }
+            currentMode == BatteryOptimizationState.LIMIT_80 ->
+                getString(R.string.charging_opt_limit_80_title)
+            currentMode == BatteryOptimizationState.ADAPTIVE ->
+                getString(R.string.charging_opt_adaptive_title)
+            else -> getString(R.string.charging_opt_mode_off)
+        }
         binding.switchKeepAdaptive.isChecked = repository.useAdaptiveDuringOverride
         binding.switchKeepAdaptive.isEnabled =
             repository.isOneTime100Active || currentMode == BatteryOptimizationState.LIMIT_80
@@ -281,7 +328,7 @@ class MainActivity : AppCompatActivity() {
                     )
                 )
                 binding.btnPrimaryAction.setOnClickListener {
-                    openBatterySettings()
+                    startActivity(Intent(this, ChargingOptimizationActivity::class.java))
                 }
             }
         }
@@ -377,7 +424,7 @@ class MainActivity : AppCompatActivity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Exception) {
-            // Ignoramos si no hay navegador disponible
+            // Ignore if no browser is available
         }
     }
 
@@ -426,11 +473,6 @@ class MainActivity : AppCompatActivity() {
                 clipboard.setPrimaryClip(
                     ClipData.newPlainText("TopUp Diagnostic Info", diagnosticText)
                 )
-                Toast.makeText(
-                    this,
-                    R.string.about_diagnostic_copied_toast,
-                    Toast.LENGTH_SHORT
-                ).show()
             }
             .setNeutralButton(R.string.about_btn_app_settings) { _, _ ->
                 startActivity(
@@ -492,29 +534,6 @@ class MainActivity : AppCompatActivity() {
             appendLine("- One-time 100% charge: $deadlineInfo")
             appendLine("- Keep Adaptive Charging: ${repository.useAdaptiveDuringOverride}")
             append("- Tile added: ${repository.isTileAdded}")
-        }
-    }
-
-    private fun openBatterySettings() {
-        val candidates = listOf(
-            Intent().apply {
-                component = ComponentName(
-                    "com.google.android.settings.intelligence",
-                    "com.google.android.settings.intelligence.modules.battery.impl.chargingoptimization.ChargingOptimizationActivity"
-                )
-            },
-            Intent("com.google.android.settings.intelligence.action.CHARGING_OPTIMIZATION"),
-            Intent(Intent.ACTION_POWER_USAGE_SUMMARY),
-            Intent(Settings.ACTION_SETTINGS)
-        )
-
-        for (intent in candidates) {
-            try {
-                startActivity(intent)
-                return
-            } catch (_: Exception) {
-                // Probamos el siguiente fallback si la actividad no existe o no está exportada
-            }
         }
     }
 
@@ -585,13 +604,57 @@ class MainActivity : AppCompatActivity() {
             }
         )
 
-        if (!isInstalled) {
-            binding.btnGrantShizuku.setText(R.string.btn_install_shizuku)
-            binding.btnGrantShizuku.isEnabled = true
-        } else {
-            binding.btnGrantShizuku.setText(R.string.btn_grant_shizuku)
-            binding.btnGrantShizuku.isEnabled = isRunning
+        when {
+            !isInstalled -> {
+                binding.btnGrantShizuku.setText(R.string.btn_install_shizuku)
+            }
+            !isRunning -> {
+                binding.btnGrantShizuku.setText(R.string.btn_open_shizuku)
+            }
+            else -> {
+                binding.btnGrantShizuku.setText(R.string.btn_grant_shizuku)
+            }
         }
+        binding.btnGrantShizuku.isEnabled = true
+    }
+
+    private fun openShizukuApp() {
+        val launchIntent = packageManager.getLaunchIntentForPackage(
+            ShizukuPermissionHelper.SHIZUKU_PACKAGE_NAME
+        )
+        if (launchIntent != null) {
+            startActivity(launchIntent)
+        } else {
+            openShizukuInPlayStore()
+        }
+    }
+
+    private fun showInitialStateSyncDialog() {
+        if (initialSyncDialog?.isShowing == true) return
+        val dialogBinding = DialogAdbSyncBinding.inflate(layoutInflater)
+        initialSyncDialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.adb_sync_dialog_title)
+            .setView(dialogBinding.root)
+            .setCancelable(false)
+            .setPositiveButton(R.string.adb_sync_dialog_confirm) { _, _ ->
+                val selectedState = when (dialogBinding.adbSyncRadioGroup.checkedRadioButtonId) {
+                    R.id.radioAdaptive -> BatteryOptimizationState.ADAPTIVE
+                    R.id.radioOff -> BatteryOptimizationState.OFF
+                    else -> BatteryOptimizationState.LIMIT_80
+                }
+                repository.setBatteryOptimizationState(selectedState)
+                refreshUi()
+            }
+            .show()
+    }
+
+    private fun startPermissionPolling() {
+        permissionPollHandler.removeCallbacks(permissionPollRunnable)
+        permissionPollHandler.postDelayed(permissionPollRunnable, PERMISSION_POLL_INTERVAL_MS)
+    }
+
+    private fun stopPermissionPolling() {
+        permissionPollHandler.removeCallbacks(permissionPollRunnable)
     }
 
     private fun registerSettingsObserver() {
@@ -619,5 +682,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private const val SHIZUKU_PERMISSION_REQUEST_CODE = 1001
+        private const val PERMISSION_POLL_INTERVAL_MS = 1000L
     }
 }

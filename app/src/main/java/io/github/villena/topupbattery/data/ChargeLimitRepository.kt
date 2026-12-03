@@ -21,6 +21,7 @@ import io.github.villena.topupbattery.R
 import io.github.villena.topupbattery.automation.ResetChargeLimitWorker
 import io.github.villena.topupbattery.automation.SettingsChangeJobService
 import io.github.villena.topupbattery.notification.NotificationHelper
+import io.github.villena.topupbattery.shizuku.ShizukuPermissionHelper
 import io.github.villena.topupbattery.tile.ChargeLimitTileService
 import java.util.concurrent.TimeUnit
 
@@ -40,22 +41,43 @@ class ChargeLimitRepository(private val context: Context) {
             Manifest.permission.WRITE_SECURE_SETTINGS
         ) == PackageManager.PERMISSION_GRANTED
 
-    private fun readSecureInt(key: String): Int =
+    private fun cacheKeyFor(key: String): String = "$KEY_CACHED_SETTING_PREFIX$key"
+
+    private fun cacheSecureInt(key: String, value: Int) {
+        prefs.edit { putInt(cacheKeyFor(key), value) }
+    }
+
+    private fun readSecureInt(key: String, defaultIfUnreadable: Int = 0): Int {
         try {
-            Settings.Secure.getInt(context.contentResolver, key, 0)
+            val value = Settings.Secure.getInt(context.contentResolver, key)
+            cacheSecureInt(key, value)
+            return value
+        } catch (_: Settings.SettingNotFoundException) {
+            cacheSecureInt(key, 0)
+            return 0
         } catch (_: SecurityException) {
-            0
+            // In real APKs without testOnly, Android 12+ blocks direct reads of @hide keys.
+            ShizukuPermissionHelper.readSecureInt(key).onSuccess { value ->
+                cacheSecureInt(key, value)
+                return value
+            }
+            return prefs.getInt(cacheKeyFor(key), defaultIfUnreadable)
         }
+    }
 
     private fun writeSecureInt(key: String, value: Int): Boolean =
         try {
-            Settings.Secure.putInt(context.contentResolver, key, value)
+            val updated = Settings.Secure.putInt(context.contentResolver, key, value)
+            if (updated) {
+                cacheSecureInt(key, value)
+            }
+            updated
         } catch (_: SecurityException) {
             false
         }
 
     fun getChargeOptimizationMode(): Int =
-        readSecureInt(SETTING_CHARGE_OPTIMIZATION_MODE)
+        readSecureInt(SETTING_CHARGE_OPTIMIZATION_MODE, defaultIfUnreadable = 1)
 
     fun isAdaptiveChargingEnabled(): Boolean =
         readSecureInt(SETTING_ADAPTIVE_CHARGING_ENABLED) == 1
@@ -69,6 +91,34 @@ class ChargeLimitRepository(private val context: Context) {
 
     fun isLimit80Enabled(): Boolean =
         getBatteryOptimizationState() == BatteryOptimizationState.LIMIT_80
+
+    fun needsInitialStateSync(): Boolean {
+        if (!hasWriteSecureSettings()) return false
+        val key = cacheKeyFor(SETTING_CHARGE_OPTIMIZATION_MODE)
+        if (prefs.contains(key)) return false
+        getChargeOptimizationMode()
+        return !prefs.contains(key)
+    }
+
+    /**
+     * Directly applies one of the three charging optimization modes on the system
+     * and updates the local cache. If a 24h override was active, cancels it.
+     */
+    fun setBatteryOptimizationState(state: BatteryOptimizationState): Boolean {
+        if (!hasWriteSecureSettings()) return false
+        if (isOneTime100Active) {
+            clearOverrideStateOnly()
+        }
+        val (targetMode, targetAdaptive) = when (state) {
+            BatteryOptimizationState.LIMIT_80 -> 1 to 0
+            BatteryOptimizationState.ADAPTIVE -> 0 to 1
+            BatteryOptimizationState.OFF -> 0 to 0
+        }
+        val updatedMode = writeSecureInt(SETTING_CHARGE_OPTIMIZATION_MODE, targetMode)
+        val updatedAdaptive = writeSecureInt(SETTING_ADAPTIVE_CHARGING_ENABLED, targetAdaptive)
+        requestTileRefresh()
+        return updatedMode && updatedAdaptive
+    }
 
     var overrideDeadlineMillis: Long
         get() = prefs.getLong(KEY_OVERRIDE_DEADLINE_MILLIS, 0L)
@@ -129,8 +179,8 @@ class ChargeLimitRepository(private val context: Context) {
         get() = overrideDeadlineMillis > 0L
 
     /**
-     * Comprueba si el usuario modificó manualmente los ajustes de batería en el sistema
-     * mientras la carga al 100 % durante 24 h estaba activa.
+     * Checks whether the user manually modified battery settings on the system
+     * while the 24h 100% charge was active.
      */
     fun checkAndHandleExternalChange(): Boolean {
         if (!isOneTime100Active) return false
@@ -148,7 +198,7 @@ class ChargeLimitRepository(private val context: Context) {
     }
 
     /**
-     * Activa la carga al 100 % durante 24 horas si el límite al 80 % está activo.
+     * Enables 100% charging for 24 hours if the 80% limit is currently active.
      */
     fun startOneTime100Override(): Boolean {
         if (!hasWriteSecureSettings()) return false
@@ -176,8 +226,8 @@ class ChargeLimitRepository(private val context: Context) {
     }
 
     /**
-     * Cancela la carga al 100 % (manualmente o por expiración de las 24 h)
-     * y restaura la configuración anterior.
+     * Cancels the 100% charge (manually or after the 24h expiration)
+     * and restores the previous configuration.
      */
     fun cancelOneTime100Override(showToastFeedback: Boolean = true): Boolean {
         if (!hasWriteSecureSettings()) return false
@@ -245,6 +295,7 @@ class ChargeLimitRepository(private val context: Context) {
         private const val KEY_EXPECTED_OVERRIDE_ADAPTIVE = "expected_override_adaptive"
         private const val KEY_WELCOME_ACCEPTED = "welcome_accepted"
         private const val KEY_HAD_PERMISSION_BEFORE = "had_permission_before"
+        private const val KEY_CACHED_SETTING_PREFIX = "cached_setting_"
         private const val WORK_NAME_DEADLINE_RESET = "reset_charge_limit_deadline"
     }
 }

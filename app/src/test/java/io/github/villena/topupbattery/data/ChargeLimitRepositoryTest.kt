@@ -5,6 +5,7 @@ package io.github.villena.topupbattery.data
 
 import android.Manifest
 import android.app.Application
+import android.content.ContentResolver
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.WorkManagerTestInitHelper
@@ -17,6 +18,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -108,7 +112,7 @@ class ChargeLimitRepositoryTest {
         assertTrue(repository.startOneTime100Override())
         assertFalse(repository.checkAndHandleExternalChange())
 
-        // Simulamos que el usuario cambió manualmente el ajuste en Ajustes del sistema
+        // Simulate the user manually changing the setting in System Settings
         setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
 
         assertTrue(repository.checkAndHandleExternalChange())
@@ -125,11 +129,90 @@ class ChargeLimitRepositoryTest {
         assertTrue(repository.startOneTime100Override())
         assertTrue(repository.isOneTime100Active)
 
-        // Simulamos que se revoca WRITE_SECURE_SETTINGS
+        // Simulate revoking WRITE_SECURE_SETTINGS
         revokeWriteSecureSettings()
 
         assertFalse(repository.syncPermissionState())
         assertFalse(repository.isOneTime100Active)
         assertFalse(repository.hasAcceptedWelcome)
+    }
+
+    @Test
+    fun setBatteryOptimizationState_appliesAllModesAndClearsActiveOverride() {
+        grantWriteSecureSettings()
+        setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
+        assertTrue(repository.startOneTime100Override())
+        assertTrue(repository.isOneTime100Active)
+
+        assertTrue(repository.setBatteryOptimizationState(BatteryOptimizationState.ADAPTIVE))
+        assertFalse(repository.isOneTime100Active)
+        assertEquals(BatteryOptimizationState.ADAPTIVE, repository.getBatteryOptimizationState())
+
+        assertTrue(repository.setBatteryOptimizationState(BatteryOptimizationState.OFF))
+        assertEquals(BatteryOptimizationState.OFF, repository.getBatteryOptimizationState())
+
+        assertTrue(repository.setBatteryOptimizationState(BatteryOptimizationState.LIMIT_80))
+        assertEquals(BatteryOptimizationState.LIMIT_80, repository.getBatteryOptimizationState())
+    }
+
+    @Test
+    @Config(shadows = [ThrowingSecureSettingsShadow::class])
+    fun needsInitialStateSync_andCacheFallback_workWhenSystemReadThrowsSecurityException() {
+        ThrowingSecureSettingsShadow.throwOnGetInt = true
+        try {
+            // Without permission, initial sync is not required
+            revokeWriteSecureSettings()
+            assertFalse(repository.needsInitialStateSync())
+
+            // When granted via ADB without prior cache or Shizuku, initial sync must be requested
+            grantWriteSecureSettings()
+            assertTrue(repository.needsInitialStateSync())
+
+            // After applying the chosen state, it is cached and the dialog is no longer needed
+            assertTrue(repository.setBatteryOptimizationState(BatteryOptimizationState.ADAPTIVE))
+            assertFalse(repository.needsInitialStateSync())
+            assertEquals(BatteryOptimizationState.ADAPTIVE, repository.getBatteryOptimizationState())
+
+            // Switching to OFF also updates the cache even if getInt keeps throwing SecurityException
+            assertTrue(repository.setBatteryOptimizationState(BatteryOptimizationState.OFF))
+            assertEquals(BatteryOptimizationState.OFF, repository.getBatteryOptimizationState())
+        } finally {
+            ThrowingSecureSettingsShadow.throwOnGetInt = false
+        }
+    }
+
+    @Test
+    fun needsInitialStateSync_isFalseWhenSystemReadSucceeds() {
+        grantWriteSecureSettings()
+        setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
+
+        assertFalse(repository.needsInitialStateSync())
+        assertEquals(BatteryOptimizationState.LIMIT_80, repository.getBatteryOptimizationState())
+    }
+
+    @Implements(Settings.Secure::class)
+    class ThrowingSecureSettingsShadow {
+        companion object {
+            @JvmStatic
+            var throwOnGetInt: Boolean = false
+
+            private val values = mutableMapOf<String, Int>()
+
+            @JvmStatic
+            @Implementation
+            fun putInt(cr: ContentResolver?, name: String?, value: Int): Boolean {
+                if (name != null) values[name] = value
+                return true
+            }
+
+            @JvmStatic
+            @Implementation
+            fun getInt(cr: ContentResolver?, name: String?): Int {
+                if (throwOnGetInt) {
+                    throw SecurityException("Simulated Android 17+ hidden setting restriction")
+                }
+                return values[name] ?: throw Settings.SettingNotFoundException(name)
+            }
+        }
     }
 }

@@ -55,7 +55,7 @@ class MainActivityInstrumentedTest {
     fun withoutPermission_welcomeGateBlocksSetupUntilAccepted() {
         assumeFalse(hasWriteSecureSettings())
 
-        // Nos aseguramos de partir sin haber aceptado la bienvenida
+        // Ensure we start without having accepted the welcome screen
         targetContext()
             .getSharedPreferences("charge_limit_prefs", Context.MODE_PRIVATE)
             .edit { putBoolean("welcome_accepted", false) }
@@ -77,6 +77,14 @@ class MainActivityInstrumentedTest {
     @Test
     fun withPermission_mainStatusAndBatteryIllustrationAreDisplayed() {
         assumeTrue(hasWriteSecureSettings())
+
+        // Prevent the initial ADB sync dialog from blocking the window if no cache exists yet
+        targetContext()
+            .getSharedPreferences("charge_limit_prefs", Context.MODE_PRIVATE)
+            .edit {
+                putInt("cached_setting_charge_optimization_mode", 1)
+                putInt("cached_setting_adaptive_charging_enabled", 0)
+            }
 
         ActivityScenario.launch(MainActivity::class.java).use {
             onView(withId(R.id.cardWelcome)).check(matches(not(isDisplayed())))
