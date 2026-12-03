@@ -28,10 +28,10 @@
 
     <string name="tile_card_title">Acceso en Ajustes rápidos</string>
     <string name="tile_card_description">Añade un botón en los Ajustes Rápidos de tu Pixel para activar o cancelar la carga al 100 % durante 24 horas sin abrir la app.</string>
-    <string name="btn_add_tile">Añadir mosaico a Ajustes Rápidos</string>
-    <string name="btn_tile_already_added">Mosaico añadido a Ajustes Rápidos</string>
-    <string name="tile_added_toast">Mosaico añadido a los Ajustes Rápidos</string>
-    <string name="tile_already_added_toast">El mosaico ya está añadido. Puedes moverlo o quitarlo desde el lápiz en Ajustes Rápidos.</string>
+    <string name="btn_add_tile">Añadir icono a Ajustes Rápidos</string>
+    <string name="btn_tile_already_added">Icono añadido a Ajustes Rápidos</string>
+    <string name="tile_added_toast">Icono añadido a los Ajustes Rápidos</string>
+    <string name="tile_already_added_toast">El icono ya está añadido. Puedes moverlo o quitarlo desde el lápiz en Ajustes Rápidos.</string>
 
     <string name="setup_guide_title">Permiso necesario (WRITE_SECURE_SETTINGS)</string>
     <string name="setup_guide_explanation">Para cambiar el límite de carga automáticamente, la app necesita modificar un ajuste protegido del sistema. Por seguridad, Android no permite conceder este permiso con un diálogo normal, así que solo tienes que otorgarlo una vez mediante Shizuku o ADB.</string>

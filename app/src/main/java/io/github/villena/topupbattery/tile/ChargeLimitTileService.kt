@@ -37,6 +37,9 @@ class ChargeLimitTileService : TileService() {
     override fun onTileAdded() {
         super.onTileAdded()
         repository.isTileAdded = true
+        repository.checkAndHandleExternalChange()
+        updateTileState()
+        repository.requestTileRefresh()
     }
 
     override fun onTileRemoved() {

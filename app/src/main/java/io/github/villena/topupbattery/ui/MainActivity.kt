@@ -548,11 +548,13 @@ class MainActivity : AppCompatActivity() {
             when (resultCode) {
                 StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED -> {
                     repository.isTileAdded = true
+                    repository.requestTileRefresh()
                     updateAddTileButton()
                     Toast.makeText(this, R.string.tile_added_toast, Toast.LENGTH_SHORT).show()
                 }
                 StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED -> {
                     repository.isTileAdded = true
+                    repository.requestTileRefresh()
                     updateAddTileButton()
                     Toast.makeText(this, R.string.tile_already_added_toast, Toast.LENGTH_SHORT).show()
                 }
