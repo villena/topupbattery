@@ -3,10 +3,8 @@
 </p>
 
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/title-dark.svg" />
-    <img src="docs/title-light.svg" width="320" alt="TopUp Battery for Pixel" />
-  </picture>
+  <img src="docs/title-dark.svg#gh-dark-mode-only" width="320" alt="TopUp Battery for Pixel" />
+  <img src="docs/title-light.svg#gh-light-mode-only" width="320" alt="TopUp Battery for Pixel" />
 </h1>
 
 <p align="center">
