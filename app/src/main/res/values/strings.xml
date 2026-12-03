@@ -93,6 +93,7 @@
     <string name="about_link_license">App license</string>
     <string name="about_link_third_party">Third-party licenses</string>
     <string name="about_link_permissions_system">Permissions &amp; system</string>
+    <string name="about_support_note">If you find this app useful, consider supporting the developer via the project website or GitHub.</string>
 
     <!-- URLs (update with your repository URLs) -->
     <string name="url_github_repo" translatable="false">https://github.com/villena/topupbattery</string>
