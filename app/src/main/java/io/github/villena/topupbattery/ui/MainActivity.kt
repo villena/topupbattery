@@ -12,6 +12,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.database.ContentObserver
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Icon
@@ -29,6 +31,8 @@ import android.text.style.ClickableSpan
 import android.text.style.ImageSpan
 import android.text.style.TypefaceSpan
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -38,11 +42,14 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.transition.AutoTransition
+import androidx.transition.TransitionManager
 import com.google.android.gms.oss.licenses.OssLicensesMenuActivity
 import com.google.android.material.color.DynamicColors
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.github.villena.topupbattery.R
+import io.github.villena.topupbattery.TopUpBatteryApp
 import io.github.villena.topupbattery.data.BatteryOptimizationState
 import io.github.villena.topupbattery.data.ChargeLimitRepository
 import io.github.villena.topupbattery.databinding.ActivityMainBinding
@@ -121,12 +128,64 @@ class MainActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         applySystemBarInsets()
+        playPendingThemeTransition()
 
         repository = ChargeLimitRepository(applicationContext)
         NotificationHelper.ensureChannels(this)
 
+        setupThemeToggle()
         setupListeners()
         registerShizukuListeners()
+    }
+
+    private fun setupThemeToggle() {
+        val isDark = TopUpBatteryApp.isNightModeActive(this)
+        binding.btnThemeToggle.setImageResource(
+            if (isDark) R.drawable.ic_theme_sun else R.drawable.ic_theme_moon
+        )
+        binding.btnInfo.setOnClickListener {
+            binding.root.smoothScrollTo(0, binding.cardAbout.top)
+        }
+        binding.btnThemeToggle.setOnClickListener {
+            captureThemeTransitionSnapshot()
+            TopUpBatteryApp.toggleTheme(this)
+        }
+    }
+
+    private fun captureThemeTransitionSnapshot() {
+        val decor = window.decorView
+        if (decor.width <= 0 || decor.height <= 0) return
+        val bitmap = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+        decor.draw(Canvas(bitmap))
+        TopUpBatteryApp.pendingTransitionBitmap = bitmap
+    }
+
+    private fun playPendingThemeTransition() {
+        val bitmap = TopUpBatteryApp.pendingTransitionBitmap ?: return
+        TopUpBatteryApp.pendingTransitionBitmap = null
+        val decor = window.decorView as? ViewGroup ?: run {
+            bitmap.recycle()
+            return
+        }
+        val overlay = ImageView(this).apply {
+            setImageBitmap(bitmap)
+            scaleType = ImageView.ScaleType.FIT_XY
+        }
+        decor.addView(
+            overlay,
+            ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        )
+        overlay.animate()
+            .alpha(0f)
+            .setDuration(280L)
+            .withEndAction {
+                decor.removeView(overlay)
+                bitmap.recycle()
+            }
+            .start()
     }
 
     override fun onResume() {
@@ -226,6 +285,11 @@ class MainActivity : AppCompatActivity() {
             stopPermissionPolling()
         }
         val showWelcome = !hasPermission && !repository.hasAcceptedWelcome
+        val headerActionsEnabled = !showWelcome
+        binding.btnInfo.isEnabled = headerActionsEnabled
+        binding.btnInfo.alpha = if (headerActionsEnabled) 1f else 0.35f
+        binding.btnThemeToggle.isEnabled = headerActionsEnabled
+        binding.btnThemeToggle.alpha = if (headerActionsEnabled) 1f else 0.35f
 
         binding.cardWelcome.visibility = if (showWelcome) View.VISIBLE else View.GONE
         binding.cardSetupGuide.visibility = if (!hasPermission && !showWelcome) View.VISIBLE else View.GONE
@@ -289,6 +353,12 @@ class MainActivity : AppCompatActivity() {
                     fgColor = ContextCompat.getColor(this, R.color.btn_soft_red_fg)
                 )
                 binding.btnPrimaryAction.setOnClickListener {
+                    (binding.root.getChildAt(0) as? ViewGroup)?.let { container ->
+                        TransitionManager.beginDelayedTransition(
+                            container,
+                            AutoTransition().setDuration(200L)
+                        )
+                    }
                     repository.cancelOneTime100Override()
                     refreshUi()
                 }
@@ -303,6 +373,12 @@ class MainActivity : AppCompatActivity() {
                     fgColor = ContextCompat.getColor(this, R.color.btn_soft_green_fg)
                 )
                 binding.btnPrimaryAction.setOnClickListener {
+                    (binding.root.getChildAt(0) as? ViewGroup)?.let { container ->
+                        TransitionManager.beginDelayedTransition(
+                            container,
+                            AutoTransition().setDuration(200L)
+                        )
+                    }
                     requestNotificationsIfNeeded()
                     repository.startOneTime100Override()
                     refreshUi()

@@ -115,6 +115,8 @@
     <!-- Charging optimization settings screen -->
     <string name="cd_charging_optimization_settings">Charging optimization settings</string>
     <string name="cd_navigate_up">Navigate up</string>
+    <string name="cd_toggle_theme">Toggle light or dark theme</string>
+    <string name="cd_about_info">About and legal information</string>
     <string name="charging_opt_title">Charging optimization</string>
     <string name="charging_opt_use_toggle">Use charging optimization</string>
     <string name="charging_opt_adaptive_title">Adaptive charging</string>

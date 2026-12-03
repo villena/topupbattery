@@ -12,36 +12,42 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <FrameLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:orientation="vertical">
+            android:minHeight="48dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:includeFontPadding="false"
-                android:text="@string/app_title_main"
-                android:textAppearance="?attr/textAppearanceHeadlineMedium"
-                android:textSize="28dp"
-                android:textStyle="bold"
-                tools:ignore="SpUsage" />
+            <ImageButton
+                android:id="@+id/btnInfo"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="start|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_about_info"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_info"
+                app:tint="?attr/colorOnSurfaceVariant" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginTop="-6dp"
-                android:layout_marginEnd="14dp"
-                android:fontFamily="sans-serif-light"
-                android:includeFontPadding="false"
-                android:text="@string/app_title_sub"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textSize="16dp"
-                tools:ignore="SpUsage" />
-        </LinearLayout>
+            <ImageView
+                android:id="@+id/ivAppTitle"
+                android:layout_width="228dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/app_name"
+                android:src="@drawable/ic_title_lockup" />
+
+            <ImageButton
+                android:id="@+id/btnThemeToggle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="end|center_vertical"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/cd_toggle_theme"
+                android:padding="7dp"
+                android:scaleType="fitCenter"
+                tools:src="@drawable/ic_theme_moon" />
+        </FrameLayout>
 
         <!-- Reactive illustration and description card (visible when permission is granted) -->
         <com.google.android.material.card.MaterialCardView
@@ -171,6 +177,7 @@
                     android:layout_marginTop="8dp"
                     android:justificationMode="inter_word"
                     android:letterSpacing="0"
+                    android:minLines="3"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -178,7 +185,7 @@
                     android:id="@+id/btnPrimaryAction"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="8dp"
                     android:textStyle="bold" />
 
                 <com.google.android.material.divider.MaterialDivider
@@ -633,7 +640,7 @@
             android:id="@+id/tvDevelopedBy"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="16dp"
             android:layout_marginBottom="4dp"
             android:gravity="center"
             android:text="@string/about_developed_by"

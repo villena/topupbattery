@@ -109,6 +109,8 @@
     <!-- Pantalla de configuración de optimización de la carga -->
     <string name="cd_charging_optimization_settings">Ajustes de optimización de la carga</string>
     <string name="cd_navigate_up">Volver</string>
+    <string name="cd_toggle_theme">Cambiar entre modo claro y oscuro</string>
+    <string name="cd_about_info">Información y avisos legales</string>
     <string name="charging_opt_title">Optimización de la carga</string>
     <string name="charging_opt_use_toggle">Usar optimización de la carga</string>
     <string name="charging_opt_adaptive_title">Carga inteligente</string>

@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style');
   style.textContent = `
     .topbar-brand { margin-right: auto; }
+    .topbar-brand img { border: 1px solid var(--border); }
     .theme-toggle {
       display: inline-flex;
       align-items: center;
@@ -31,6 +32,10 @@ document.addEventListener('DOMContentLoaded', () => {
       width: 17px;
       height: 17px;
       display: block;
+    }
+    html.is-theme-transitioning,
+    html.is-theme-transitioning * {
+      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease !important;
     }
   `;
   document.head.appendChild(style);
@@ -63,11 +68,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   themeBtn.addEventListener('click', () => {
     const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch (_) {}
-    syncThemeButton();
+    const applyTheme = () => {
+      root.setAttribute('data-theme', next);
+      try {
+        localStorage.setItem(STORAGE_KEY, next);
+      } catch (_) {}
+      syncThemeButton();
+    };
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reducedMotion) {
+      root.classList.add('is-theme-transitioning');
+      applyTheme();
+      window.setTimeout(() => root.classList.remove('is-theme-transitioning'), 300);
+    } else {
+      applyTheme();
+    }
   });
 
   mediaQuery.addEventListener('change', () => {
