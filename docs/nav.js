@@ -7,6 +7,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Inject discrete theme toggle button styling
   const style = document.createElement('style');
   style.textContent = `
+    .topbar {
+      gap: 14px;
+      font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
     .topbar-brand { margin-right: auto; }
     .topbar-brand img { border: 1px solid var(--border); }
     .theme-toggle {

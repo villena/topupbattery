@@ -175,6 +175,10 @@ class ChargeLimitRepository(private val context: Context) {
         get() = prefs.getInt(KEY_EXPECTED_OVERRIDE_ADAPTIVE, 0)
         set(value) = prefs.edit { putInt(KEY_EXPECTED_OVERRIDE_ADAPTIVE, value) }
 
+    var isOverrideNotificationDismissed: Boolean
+        get() = prefs.getBoolean(KEY_OVERRIDE_NOTIFICATION_DISMISSED, false)
+        set(value) = prefs.edit { putBoolean(KEY_OVERRIDE_NOTIFICATION_DISMISSED, value) }
+
     val isOneTime100Active: Boolean
         get() = overrideDeadlineMillis > 0L
 
@@ -217,6 +221,7 @@ class ChargeLimitRepository(private val context: Context) {
         if (!updatedMode || !updatedAdaptive) return false
 
         overrideDeadlineMillis = deadline
+        isOverrideNotificationDismissed = false
         scheduleDeadlineWorker()
         SettingsChangeJobService.schedule(context)
         NotificationHelper.showOverrideActiveNotification(context, deadline)
@@ -255,8 +260,16 @@ class ChargeLimitRepository(private val context: Context) {
         return deadline > 0L && System.currentTimeMillis() >= deadline
     }
 
+    fun ensureOverrideNotificationVisible() {
+        if (!isOneTime100Active || isOverrideNotificationDismissed) return
+        if (!NotificationHelper.isOverrideNotificationActive(context)) {
+            NotificationHelper.showOverrideActiveNotification(context, overrideDeadlineMillis)
+        }
+    }
+
     fun clearOverrideStateOnly() {
         overrideDeadlineMillis = 0L
+        isOverrideNotificationDismissed = false
         WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME_DEADLINE_RESET)
         SettingsChangeJobService.cancel(context)
         NotificationHelper.cancelOverrideActiveNotification(context)
@@ -295,6 +308,7 @@ class ChargeLimitRepository(private val context: Context) {
         private const val KEY_EXPECTED_OVERRIDE_ADAPTIVE = "expected_override_adaptive"
         private const val KEY_WELCOME_ACCEPTED = "welcome_accepted"
         private const val KEY_HAD_PERMISSION_BEFORE = "had_permission_before"
+        private const val KEY_OVERRIDE_NOTIFICATION_DISMISSED = "override_notification_dismissed"
         private const val KEY_CACHED_SETTING_PREFIX = "cached_setting_"
         private const val WORK_NAME_DEADLINE_RESET = "reset_charge_limit_deadline"
     }

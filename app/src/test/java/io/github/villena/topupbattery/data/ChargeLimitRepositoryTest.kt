@@ -6,9 +6,13 @@ package io.github.villena.topupbattery.data
 import android.Manifest
 import android.app.Application
 import android.content.ContentResolver
+import android.content.Context
+import android.content.Intent
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.WorkManagerTestInitHelper
+import io.github.villena.topupbattery.automation.BootCompletedReceiver
+import io.github.villena.topupbattery.automation.ChargeActionReceiver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -187,6 +191,40 @@ class ChargeLimitRepositoryTest {
         setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
 
         assertFalse(repository.needsInitialStateSync())
+        assertEquals(BatteryOptimizationState.LIMIT_80, repository.getBatteryOptimizationState())
+    }
+
+    @Test
+    fun manualNotificationDismiss_persistsUntilNextOverride() {
+        grantWriteSecureSettings()
+        setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
+        assertTrue(repository.startOneTime100Override())
+        assertFalse(repository.isOverrideNotificationDismissed)
+
+        ChargeActionReceiver().onReceive(
+            app,
+            Intent(ChargeActionReceiver.ACTION_DISMISS_OVERRIDE_NOTIFICATION)
+        )
+        assertTrue(repository.isOverrideNotificationDismissed)
+
+        // Canceling and starting a new override resets the dismissed flag
+        assertTrue(repository.cancelOneTime100Override(showToastFeedback = false))
+        assertFalse(repository.isOverrideNotificationDismissed)
+    }
+
+    @Test
+    fun bootCompletedReceiver_restoresLimitWhenDeadlineExpired() {
+        grantWriteSecureSettings()
+        setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
+        assertTrue(repository.startOneTime100Override())
+
+        app.getSharedPreferences("charge_limit_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putLong("override_deadline_millis", System.currentTimeMillis() - 1_000L)
+            .commit()
+        BootCompletedReceiver().onReceive(app, Intent(Intent.ACTION_BOOT_COMPLETED))
+
+        assertFalse(repository.isOneTime100Active)
         assertEquals(BatteryOptimizationState.LIMIT_80, repository.getBatteryOptimizationState())
     }
 

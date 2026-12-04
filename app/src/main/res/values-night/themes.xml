@@ -1,11 +1,15 @@
 <resources>
     <style name="Theme.OneTimeFull" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="android:fontFamily">@font/roboto_flex</item>
-        <item name="fontFamily">@font/roboto_flex</item>
+        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.TopUp.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.TopUp.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.TopUp.BodySmall</item>
     </style>
 
     <style name="Theme.OssLicenses" parent="Theme.Material3.DayNight">
-        <item name="android:fontFamily">@font/roboto_flex</item>
-        <item name="fontFamily">@font/roboto_flex</item>
+        <item name="android:fontFamily">@font/google_sans</item>
+        <item name="fontFamily">@font/google_sans</item>
     </style>
 </resources>

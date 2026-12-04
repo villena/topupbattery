@@ -11,12 +11,16 @@ import io.github.villena.topupbattery.data.ChargeLimitRepository
 class ChargeActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ACTION_CANCEL_OVERRIDE) return
         val repository = ChargeLimitRepository(context.applicationContext)
-        repository.cancelOneTime100Override()
+        when (intent.action) {
+            ACTION_CANCEL_OVERRIDE -> repository.cancelOneTime100Override()
+            ACTION_DISMISS_OVERRIDE_NOTIFICATION -> repository.isOverrideNotificationDismissed = true
+        }
     }
 
     companion object {
         const val ACTION_CANCEL_OVERRIDE = "io.github.villena.topupbattery.ACTION_CANCEL_OVERRIDE"
+        const val ACTION_DISMISS_OVERRIDE_NOTIFICATION =
+            "io.github.villena.topupbattery.ACTION_DISMISS_OVERRIDE_NOTIFICATION"
     }
 }

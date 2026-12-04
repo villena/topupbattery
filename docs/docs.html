@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Documentation · TopUp Battery for Pixel</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap" rel="stylesheet" />
   <script>try{var t=localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
   <style>
     :root {
@@ -411,7 +414,7 @@
 
         <h3>24-Hour Auto-Restore &amp; Safeguards</h3>
         <ul>
-          <li><strong>Deadline scheduling:</strong> Activating a 24-hour 100% override enqueues a unique <code>WorkManager</code> job (<code>ResetChargeLimitWorker</code>) delayed by 24 hours to restore your previous values.</li>
+          <li><strong>Deadline scheduling:</strong> Starting TopUp (24h) enqueues a unique <code>WorkManager</code> job (<code>ResetChargeLimitWorker</code>) delayed by 24 hours to restore your previous values.</li>
           <li><strong>In-app sync &amp; manual change detection:</strong> Use TopUp Battery's built-in <strong>Charging optimization</strong> screen (the <strong>Charging optimization</strong> card) so your state stays in sync without needing Shizuku running. When Shizuku is active (or on compatible builds), a <code>ContentObserver</code> and <code>JobScheduler</code> trigger (<code>SettingsChangeJobService</code>) also detect manual changes made in Android System Settings, cancel the timer, and alert you.</li>
         </ul>
       </section>
@@ -442,16 +445,16 @@
 
         <h3>Optional Permissions</h3>
         <ul>
-          <li><code>POST_NOTIFICATIONS</code>: Shows the 24-hour countdown notification with a <strong>Cancel and return to 80%</strong> action and alerts on external setting changes.</li>
+          <li><code>POST_NOTIFICATIONS</code>: Shows the 24-hour countdown notification with a <strong>Stop TopUp</strong> action and alerts on external setting changes.</li>
         </ul>
       </section>
 
       <section id="features">
         <h2>Features</h2>
         <ul>
-          <li><strong>Built-in Charging Optimization screen:</strong> Replicates Pixel's Charging optimization settings (accessible via the the <strong>Charging optimization</strong> card) so you can switch between <em>Limit to 80%</em>, <em>Adaptive charging</em>, and <em>Off</em> directly inside the app.</li>
-          <li><strong>Keep Adaptive Charging toggle:</strong> Choose whether Adaptive Charging stays enabled during the 24-hour 100% override or charging optimization is turned completely off.</li>
-          <li><strong>Quick Settings Tile:</strong> Once permissions are granted, add the <em>Charge 100%</em> tile directly from the app (the setup card hides automatically once added) or from the Quick Settings edit menu to start/cancel overrides from anywhere.</li>
+          <li><strong>Built-in Charging Optimization screen:</strong> Replicates Pixel's Charging optimization settings (accessible via the <strong>Charging optimization</strong> card) so you can switch between <em>Limit to 80%</em>, <em>Adaptive Charging</em>, and <em>Off</em> directly inside the app.</li>
+          <li><strong>Adaptive Charging in TopUp:</strong> Choose inside the <strong>Charging optimization</strong> screen whether Adaptive Charging stays enabled during TopUp (24h) or turns off to charge straight to 100%.</li>
+          <li><strong>Quick Settings Tile:</strong> Once permissions are granted, add the <em>TopUp</em> tile directly from the app (the setup card hides automatically once added) or from the Quick Settings edit menu to start or stop TopUp from anywhere.</li>
           <li><strong>Diagnostics:</strong> Under <em>The boring part &rarr; Permissions &amp; system</em>, use <strong>Copy diagnostic info</strong> to copy device, Android, permission, and raw setting values to the clipboard.</li>
           <li><strong>Per-app language:</strong> Supports English (default) and Spanish via Android's per-app language settings.</li>
         </ul>
@@ -460,7 +463,7 @@
       <section id="troubleshooting">
         <h2>Troubleshooting</h2>
         <ul>
-          <li><strong>"80% limit disabled" shown in the app:</strong> TopUp Battery only enables the 24-hour 100% override when <strong>Limit to 80%</strong> is active. Tap <strong>Open charging optimization</strong> (or the <strong>Charging optimization</strong> card) to select <strong>Limit to 80%</strong> inside the app.</li>
+          <li><strong>"80% limit disabled" shown in the app:</strong> TopUp Battery only enables TopUp (24h) when <strong>Limit to 80%</strong> is active. Tap <strong>Open charging optimization</strong> (or the <strong>Charging optimization</strong> card) to select <strong>Limit to 80%</strong> inside the app.</li>
           <li><strong>Welcome screen reappears:</strong> If <code>WRITE_SECURE_SETTINGS</code> is revoked, TopUp Battery detects it on launch/resume, clears any pending timer, and shows the welcome notice again.</li>
           <li><strong>Future Android updates:</strong> Because this relies on internal system keys, a future Android update from Google could change or restrict their behavior.</li>
         </ul>

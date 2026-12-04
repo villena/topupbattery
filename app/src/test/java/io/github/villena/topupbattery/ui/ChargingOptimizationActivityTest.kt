@@ -59,13 +59,18 @@ class ChargingOptimizationActivityTest {
         val controller = Robolectric.buildActivity(ChargingOptimizationActivity::class.java).setup()
         val activity = controller.get()
 
+        val warningCard = activity.findViewById<View>(R.id.cardOverrideWarning)
         val warning = activity.findViewById<TextView>(R.id.tvOverrideWarning)
         val masterSwitch = activity.findViewById<MaterialSwitch>(R.id.switchUseOptimization)
         val optionsCard = activity.findViewById<View>(R.id.cardOptions)
 
-        assertEquals(View.VISIBLE, warning.visibility)
+        assertEquals(View.VISIBLE, warningCard.visibility)
+        assertEquals(View.GONE, warning.visibility)
         assertFalse(masterSwitch.isChecked)
         assertEquals(View.GONE, optionsCard.visibility)
+
+        warningCard.performClick()
+        assertEquals(View.VISIBLE, warning.visibility)
 
         controller.pause().stop().destroy()
     }

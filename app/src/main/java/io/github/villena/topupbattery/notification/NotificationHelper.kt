@@ -74,6 +74,15 @@ object NotificationHelper {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
+        val dismissIntent = PendingIntent.getBroadcast(
+            context,
+            3,
+            Intent(context, ChargeActionReceiver::class.java).apply {
+                action = ChargeActionReceiver.ACTION_DISMISS_OVERRIDE_NOTIFICATION
+            },
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
         val endTimeText = DateFormat.getTimeFormat(context).format(Date(deadlineMillis))
 
         val notification = NotificationCompat.Builder(context, CHANNEL_OVERRIDE_ID)
@@ -84,9 +93,12 @@ object NotificationHelper {
             .setUsesChronometer(true)
             .setChronometerCountDown(true)
             .setSilent(true)
-            .setOngoing(false)
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
             .setAutoCancel(false)
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(openAppIntent)
+            .setDeleteIntent(dismissIntent)
             .addAction(
                 0,
                 context.getString(R.string.notif_action_cancel),
@@ -95,6 +107,11 @@ object NotificationHelper {
             .build()
 
         NotificationManagerCompat.from(context).notify(NOTIFICATION_OVERRIDE_ID, notification)
+    }
+
+    fun isOverrideNotificationActive(context: Context): Boolean {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
+        return manager.activeNotifications.any { it.id == NOTIFICATION_OVERRIDE_ID }
     }
 
     fun cancelOverrideActiveNotification(context: Context) {

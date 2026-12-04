@@ -4,6 +4,8 @@
 package io.github.villena.topupbattery.ui
 
 import android.Manifest
+import android.animation.ArgbEvaluator
+import android.animation.ValueAnimator
 import android.app.StatusBarManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -15,6 +17,8 @@ import android.database.ContentObserver
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -29,9 +33,12 @@ import android.text.TextPaint
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.text.style.ImageSpan
+import android.text.style.ReplacementSpan
 import android.text.style.TypefaceSpan
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.OvershootInterpolator
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -39,6 +46,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -64,6 +72,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var repository: ChargeLimitRepository
     private var initialSyncDialog: AlertDialog? = null
+    private var isAnimatingTopUpToggle = false
+    private var currentButtonBgColor: Int? = null
+    private var currentButtonFgColor: Int? = null
+    private var buttonColorAnimator: ValueAnimator? = null
 
     private val adbCommand: String by lazy {
         "adb shell pm grant $packageName ${Manifest.permission.WRITE_SECURE_SETTINGS}"
@@ -191,6 +203,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         repository.checkAndHandleExternalChange()
+        repository.ensureOverrideNotificationVisible()
         registerSettingsObserver()
         refreshUi()
         if (!repository.hasWriteSecureSettings()) {
@@ -225,10 +238,26 @@ class MainActivity : AppCompatActivity() {
     private fun setupListeners() {
         binding.tvAdbCommand.text = adbCommand
 
-        binding.switchKeepAdaptive.setOnCheckedChangeListener { buttonView, isChecked ->
-            if (buttonView.isPressed) {
-                repository.useAdaptiveDuringOverride = isChecked
+        binding.btnPrimaryAction.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    view.animate()
+                        .scaleX(0.95f)
+                        .scaleY(0.95f)
+                        .setDuration(90L)
+                        .setInterpolator(null)
+                        .start()
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    view.animate()
+                        .scaleX(1f)
+                        .scaleY(1f)
+                        .setDuration(180L)
+                        .setInterpolator(OvershootInterpolator(2f))
+                        .start()
+                }
             }
+            false
         }
 
         binding.btnAddTile.setOnClickListener {
@@ -274,7 +303,133 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, ChargingOptimizationActivity::class.java))
         }
 
+        setupWelcomePermissionsCodeStyle()
+        setupMainSyncNotice()
         setupAboutCard()
+    }
+
+    private fun setupMainSyncNotice() {
+        val linkColor = MaterialColors.getColor(
+            binding.tvMainSyncNotice,
+            com.google.android.material.R.attr.colorPrimary
+        )
+        val builder = SpannableStringBuilder(getString(R.string.main_sync_notice))
+        builder.append(" ")
+        appendInlineLink(
+            builder,
+            getString(R.string.main_sync_notice_why),
+            linkColor
+        ) {
+            (binding.root.getChildAt(0) as? ViewGroup)?.let { container ->
+                TransitionManager.beginDelayedTransition(
+                    container,
+                    AutoTransition().setDuration(200L)
+                )
+            }
+            binding.tvMainSyncNoticeDetail.visibility =
+                if (binding.tvMainSyncNoticeDetail.visibility == View.VISIBLE) {
+                    View.GONE
+                } else {
+                    View.VISIBLE
+                }
+        }
+        binding.tvMainSyncNotice.text = builder
+        binding.tvMainSyncNotice.movementMethod = LinkMovementMethod.getInstance()
+        binding.tvMainSyncNotice.highlightColor = Color.TRANSPARENT
+    }
+
+    private fun setupWelcomePermissionsCodeStyle() {
+        val text = getString(R.string.welcome_permissions_body)
+        val token = "WRITE_SECURE_SETTINGS"
+        val start = text.indexOf(token)
+        if (start < 0) return
+
+        val bgColor = MaterialColors.getColor(
+            binding.tvWelcomePermissionsBody,
+            com.google.android.material.R.attr.colorSurfaceContainerHighest
+        )
+        val fgColor = MaterialColors.getColor(
+            binding.tvWelcomePermissionsBody,
+            com.google.android.material.R.attr.colorOnSurface
+        )
+        val codeTypeface = ResourcesCompat.getFont(this, R.font.google_sans_code)
+            ?: Typeface.MONOSPACE
+        val density = resources.displayMetrics.density
+
+        val spannable = SpannableStringBuilder(text)
+        spannable.setSpan(
+            InlineCodeSpan(
+                bgColor = bgColor,
+                fgColor = fgColor,
+                codeTypeface = codeTypeface,
+                horizontalPaddingPx = 5f * density,
+                verticalPaddingPx = 1.5f * density,
+                cornerRadiusPx = 6f * density
+            ),
+            start,
+            start + token.length,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        binding.tvWelcomePermissionsBody.text = spannable
+    }
+
+    private class InlineCodeSpan(
+        private val bgColor: Int,
+        private val fgColor: Int,
+        private val codeTypeface: Typeface,
+        private val horizontalPaddingPx: Float,
+        private val verticalPaddingPx: Float,
+        private val cornerRadiusPx: Float
+    ) : ReplacementSpan() {
+
+        private fun configureCodePaint(paint: Paint) {
+            paint.typeface = codeTypeface
+            paint.textSize *= 0.84f
+        }
+
+        override fun getSize(
+            paint: Paint,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            fm: Paint.FontMetricsInt?
+        ): Int {
+            val codePaint = Paint(paint)
+            configureCodePaint(codePaint)
+            return kotlin.math.ceil(
+                codePaint.measureText(text, start, end) + horizontalPaddingPx * 2f
+            ).toInt()
+        }
+
+        override fun draw(
+            canvas: Canvas,
+            text: CharSequence,
+            start: Int,
+            end: Int,
+            x: Float,
+            top: Int,
+            y: Int,
+            bottom: Int,
+            paint: Paint
+        ) {
+            val codePaint = Paint(paint)
+            configureCodePaint(codePaint)
+            val fm = codePaint.fontMetrics
+            val textWidth = codePaint.measureText(text, start, end)
+            val rect = RectF(
+                x,
+                y + fm.ascent - verticalPaddingPx,
+                x + textWidth + horizontalPaddingPx * 2f,
+                y + fm.descent + verticalPaddingPx
+            )
+            val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = bgColor
+            }
+            canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, bgPaint)
+
+            codePaint.color = fgColor
+            canvas.drawText(text, start, end, x + horizontalPaddingPx, y.toFloat(), codePaint)
+        }
     }
 
     private fun refreshUi() {
@@ -316,9 +471,9 @@ class MainActivity : AppCompatActivity() {
             repository.isOneTime100Active -> {
                 val baseModeLabel = getString(
                     if (currentMode == BatteryOptimizationState.ADAPTIVE) {
-                        R.string.charging_opt_adaptive_title
+                        R.string.charging_opt_topup_adaptive_label
                     } else {
-                        R.string.charging_opt_mode_off
+                        R.string.charging_opt_topup_label
                     }
                 )
                 getString(
@@ -333,9 +488,6 @@ class MainActivity : AppCompatActivity() {
                 getString(R.string.charging_opt_adaptive_title)
             else -> getString(R.string.charging_opt_mode_off)
         }
-        binding.switchKeepAdaptive.isChecked = repository.useAdaptiveDuringOverride
-        binding.switchKeepAdaptive.isEnabled =
-            repository.isOneTime100Active || currentMode == BatteryOptimizationState.LIMIT_80
 
         when {
             repository.isOneTime100Active -> {
@@ -348,19 +500,16 @@ class MainActivity : AppCompatActivity() {
                 binding.tvStatusDescription.text =
                     getString(R.string.status_desc_one_time_100, remaining)
                 binding.btnPrimaryAction.setText(R.string.btn_cancel_100_24h)
+                binding.btnPrimaryAction.setIconResource(R.drawable.ic_stop)
                 applyPrimaryButtonColors(
                     bgColor = ContextCompat.getColor(this, R.color.btn_soft_red_bg),
                     fgColor = ContextCompat.getColor(this, R.color.btn_soft_red_fg)
                 )
                 binding.btnPrimaryAction.setOnClickListener {
-                    (binding.root.getChildAt(0) as? ViewGroup)?.let { container ->
-                        TransitionManager.beginDelayedTransition(
-                            container,
-                            AutoTransition().setDuration(200L)
-                        )
+                    animateTopUpToggle {
+                        repository.cancelOneTime100Override()
+                        refreshUi()
                     }
-                    repository.cancelOneTime100Override()
-                    refreshUi()
                 }
             }
             currentMode == BatteryOptimizationState.LIMIT_80 -> {
@@ -368,20 +517,17 @@ class MainActivity : AppCompatActivity() {
                 binding.tvStatusTitle.setText(R.string.status_title_limit_80)
                 binding.tvStatusDescription.setText(R.string.status_desc_limit_80)
                 binding.btnPrimaryAction.setText(R.string.btn_start_100_24h)
+                binding.btnPrimaryAction.setIconResource(R.drawable.ic_bolt)
                 applyPrimaryButtonColors(
                     bgColor = ContextCompat.getColor(this, R.color.btn_soft_green_bg),
                     fgColor = ContextCompat.getColor(this, R.color.btn_soft_green_fg)
                 )
                 binding.btnPrimaryAction.setOnClickListener {
-                    (binding.root.getChildAt(0) as? ViewGroup)?.let { container ->
-                        TransitionManager.beginDelayedTransition(
-                            container,
-                            AutoTransition().setDuration(200L)
-                        )
+                    animateTopUpToggle {
+                        requestNotificationsIfNeeded()
+                        repository.startOneTime100Override()
+                        refreshUi()
                     }
-                    requestNotificationsIfNeeded()
-                    repository.startOneTime100Override()
-                    refreshUi()
                 }
             }
             else -> {
@@ -395,6 +541,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 )
                 binding.btnPrimaryAction.setText(R.string.btn_open_battery_settings)
+                binding.btnPrimaryAction.setIconResource(R.drawable.ic_settings)
                 applyPrimaryButtonColors(
                     bgColor = MaterialColors.getColor(
                         binding.btnPrimaryAction,
@@ -412,9 +559,64 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun animateTopUpToggle(action: () -> Unit) {
+        binding.tvChargingOptMode.animate().cancel()
+        binding.tvStatusTitle.animate().cancel()
+        binding.tvStatusDescription.animate().cancel()
+        binding.tvChargingOptMode.animate().alpha(0f).setDuration(90L).start()
+        binding.tvStatusTitle.animate().alpha(0f).setDuration(90L).start()
+        binding.tvStatusDescription.animate()
+            .alpha(0f)
+            .setDuration(90L)
+            .withEndAction {
+                (binding.root.getChildAt(0) as? ViewGroup)?.let { container ->
+                    TransitionManager.beginDelayedTransition(
+                        container,
+                        AutoTransition().setDuration(200L)
+                    )
+                }
+                isAnimatingTopUpToggle = true
+                try {
+                    action()
+                } finally {
+                    isAnimatingTopUpToggle = false
+                }
+                binding.tvChargingOptMode.animate().alpha(1f).setDuration(150L).start()
+                binding.tvStatusTitle.animate().alpha(1f).setDuration(150L).start()
+                binding.tvStatusDescription.animate().alpha(1f).setDuration(150L).start()
+            }
+            .start()
+    }
+
     private fun applyPrimaryButtonColors(bgColor: Int, fgColor: Int) {
-        binding.btnPrimaryAction.backgroundTintList = ColorStateList.valueOf(bgColor)
-        binding.btnPrimaryAction.setTextColor(fgColor)
+        val startBg = currentButtonBgColor
+        val startFg = currentButtonFgColor
+        buttonColorAnimator?.cancel()
+        if (isAnimatingTopUpToggle && startBg != null && startFg != null &&
+            (startBg != bgColor || startFg != fgColor)
+        ) {
+            val evaluator = ArgbEvaluator()
+            buttonColorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 220L
+                addUpdateListener { anim ->
+                    val fraction = anim.animatedFraction
+                    val curBg = evaluator.evaluate(fraction, startBg, bgColor) as Int
+                    val curFg = evaluator.evaluate(fraction, startFg, fgColor) as Int
+                    binding.btnPrimaryAction.backgroundTintList = ColorStateList.valueOf(curBg)
+                    val fgStateList = ColorStateList.valueOf(curFg)
+                    binding.btnPrimaryAction.setTextColor(fgStateList)
+                    binding.btnPrimaryAction.iconTint = fgStateList
+                }
+                start()
+            }
+        } else {
+            binding.btnPrimaryAction.backgroundTintList = ColorStateList.valueOf(bgColor)
+            val fgStateList = ColorStateList.valueOf(fgColor)
+            binding.btnPrimaryAction.setTextColor(fgStateList)
+            binding.btnPrimaryAction.iconTint = fgStateList
+        }
+        currentButtonBgColor = bgColor
+        currentButtonFgColor = fgColor
     }
 
     private fun requestNotificationsIfNeeded() {
@@ -469,6 +671,10 @@ class MainActivity : AppCompatActivity() {
         linksBuilder.append(separator)
         appendInlineLink(linksBuilder, getString(R.string.about_link_permissions_system), linkColor) {
             showPermissionsAndSystemDialog()
+        }
+        linksBuilder.append(separator)
+        appendInlineLink(linksBuilder, getString(R.string.about_link_user_guide), linkColor) {
+            openUrl(getString(R.string.url_user_guide))
         }
 
         binding.tvAboutLinks.text = linksBuilder

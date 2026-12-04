@@ -51,6 +51,7 @@ class ChargeLimitTileService : TileService() {
         super.onStartListening()
         repository.isTileAdded = true
         repository.checkAndHandleExternalChange()
+        repository.ensureOverrideNotificationVisible()
         registerSettingsObserver()
         updateTileState()
     }

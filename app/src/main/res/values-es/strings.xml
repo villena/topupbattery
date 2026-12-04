@@ -3,31 +3,31 @@
     <string name="app_title_main">TopUp Battery</string>
     <string name="app_title_sub">for Pixel</string>
     <string name="app_subtitle">Carga tu Pixel al 100 % de forma puntual durante 24 horas y vuelve automáticamente al límite del 80 %.</string>
-    <string name="tile_label">Carga 100 %</string>
+    <string name="tile_label">TopUp</string>
 
-    <string name="tile_subtitle_active">Activada · %1$s</string>
-    <string name="tile_subtitle_limit_80_ready">Desactivada</string>
+    <string name="tile_subtitle_active">Activo · %1$s</string>
+    <string name="tile_subtitle_limit_80_ready">Desactivado</string>
     <string name="tile_subtitle_setup_needed">Configurar en la app</string>
     <string name="tile_subtitle_permission_needed">Requiere permiso</string>
 
     <string name="status_title_limit_80">Límite al 80 % activo</string>
-    <string name="status_desc_limit_80">Tu Pixel detendrá la carga al 80 %. Pulsa el botón si necesitas cargarlo al 100 % durante las próximas 24 horas.</string>
+    <string name="status_desc_limit_80">Tu Pixel detiene la carga al 80 %. Inicia TopUp para cargar al 100 % durante 24 horas.</string>
 
-    <string name="status_title_one_time_100">Carga al 100 % activa</string>
-    <string name="status_desc_one_time_100">Tiempo restante: %1$s. Al finalizar volverá automáticamente a su configuración anterior.</string>
+    <string name="status_title_one_time_100">TopUp activo</string>
+    <string name="status_desc_one_time_100">Cargando al 100 %% (%1$s restantes). Volverá al 80 %% automáticamente.</string>
 
     <string name="status_title_limit_disabled">Límite al 80 % desactivado</string>
-    <string name="status_desc_mode_off">«Usar optimización de la carga» está desactivado en los ajustes de batería. Para activar la carga puntual al 100 %, primero debes limitar la carga al 80 %.</string>
-    <string name="status_desc_mode_adaptive">La batería está configurada en carga inteligente. Para activar la carga puntual al 100 %, primero debes limitar la carga al 80 %.</string>
+    <string name="status_desc_mode_off">La optimización de la carga está desactivada. Activa «Limitar al 80 %» en Optimización de la carga para usar TopUp.</string>
+    <string name="status_desc_mode_adaptive">La carga inteligente está activa. Cambia a «Limitar al 80 %» en Optimización de la carga para usar TopUp.</string>
 
-    <string name="btn_start_100_24h">Cargar al 100 % durante 24 horas</string>
-    <string name="btn_cancel_100_24h">Cancelar y volver al 80 %</string>
+    <string name="btn_start_100_24h">Iniciar TopUp</string>
+    <string name="btn_cancel_100_24h">Detener TopUp</string>
     <string name="btn_open_battery_settings">Abrir optimización de la carga</string>
-    <string name="switch_keep_adaptive_title">¿Quieres mantener la carga inteligente cuando se active el modo de carga puntual?</string>
-    <string name="switch_keep_adaptive_summary">Si está desactivado, se desactivará la optimización de la carga para cargar al 100 % sin restricciones.</string>
+    <string name="switch_keep_adaptive_title">Carga inteligente en TopUp</string>
+    <string name="switch_keep_adaptive_summary">Desactivada: carga directo al 100 %.</string>
 
     <string name="tile_card_title">Acceso en Ajustes rápidos</string>
-    <string name="tile_card_description">Añade un botón en los Ajustes Rápidos de tu Pixel para activar o cancelar la carga al 100 % durante 24 horas sin abrir la app.</string>
+    <string name="tile_card_description">Añade un botón en los Ajustes Rápidos de tu Pixel para iniciar o detener TopUp (24 h) sin abrir la app.</string>
     <string name="btn_add_tile">Añadir icono a Ajustes Rápidos</string>
     <string name="btn_tile_already_added">Icono añadido a Ajustes Rápidos</string>
     <string name="tile_added_toast">Icono añadido a los Ajustes Rápidos</string>
@@ -52,32 +52,32 @@
     <string name="grant_success_toast">¡Permiso WRITE_SECURE_SETTINGS concedido!</string>
     <string name="grant_error_toast">No se pudo conceder el permiso: %1$s</string>
 
-    <string name="toast_100_activated">La batería se cargará al 100 % durante las próximas 24 horas</string>
-    <string name="toast_100_deactivated">Carga al 100 % cancelada. Vuelve el límite al 80 %.</string>
+    <string name="toast_100_activated">TopUp activado durante 24 h</string>
+    <string name="toast_100_deactivated">TopUp detenido. Volviendo al 80 %%.</string>
 
     <!-- Notificaciones -->
-    <string name="notif_channel_override_name">Carga al 100 % (24 h)</string>
-    <string name="notif_channel_override_desc">Muestra el tiempo restante mientras la carga al 100 % está activa.</string>
+    <string name="notif_channel_override_name">TopUp (24 h)</string>
+    <string name="notif_channel_override_desc">Muestra el tiempo restante mientras TopUp está activo.</string>
     <string name="notif_channel_alert_name">Avisos de configuración</string>
     <string name="notif_channel_alert_desc">Avisa si cambias los ajustes de batería manualmente mientras el temporizador está activo.</string>
 
-    <string name="notif_override_title">Carga al 100 % activa</string>
-    <string name="notif_override_text">Carga al 100 %% hasta las %1$s</string>
-    <string name="notif_action_cancel">Cancelar y volver al 80 %</string>
+    <string name="notif_override_title">TopUp activo</string>
+    <string name="notif_override_text">Vuelve al 80 %% a las %1$s</string>
+    <string name="notif_action_cancel">Detener TopUp</string>
     <string name="remaining_time_format">%1$d h %2$02d min</string>
 
-    <string name="notif_external_change_title">Carga puntual al 100 % desactivada</string>
-    <string name="notif_external_change_text">Se ha detectado un cambio manual en la configuración de batería, por lo que se ha cancelado la próxima carga al 100 %.</string>
+    <string name="notif_external_change_title">TopUp detenido</string>
+    <string name="notif_external_change_text">Se ha detectado un cambio manual en los ajustes de batería, por lo que se ha detenido TopUp.</string>
 
     <!-- Bienvenida obligatoria -->
     <string name="welcome_title">El mensaje de bienvenida</string>
     <string name="welcome_what_does_title">Qué hace</string>
-    <string name="welcome_what_does_body">Permite cambiar temporalmente el ajuste nativo de límite de carga de Android del 80% al 100%.</string>
+    <string name="welcome_what_does_body">Permite cambiar temporalmente el ajuste nativo de límite de carga de Android del 80 % al 100 %.</string>
     <string name="welcome_sync_important">Importante: gestiona la optimización de carga desde TopUp Battery en lugar de hacerlo en los Ajustes de Android para mantener la app sincronizada (de lo contrario, Shizuku deberá estar activo para que la app pueda leer los cambios hechos en Ajustes).</string>
     <string name="welcome_what_not_title">Qué NO hace</string>
     <string name="welcome_what_not_body">No requiere acceso root, no modifica archivos del sistema de forma permanente ni accede a tus datos personales.</string>
     <string name="welcome_permissions_title">Qué permisos necesita</string>
-    <string name="welcome_permissions_body">• WRITE_SECURE_SETTINGS: necesario para cambiar el ajuste nativo de límite de carga del sistema entre el 80 % y el 100 %.\n• Notificaciones (opcional): para mostrar la cuenta atrás mientras la carga al 100 % está activa y avisarte si cambia manualmente.</string>
+    <string name="welcome_permissions_body">• WRITE_SECURE_SETTINGS: necesario para cambiar el ajuste nativo de límite de carga del sistema entre el 80 % y el 100 %.\n• Notificaciones (opcional): para mostrar la cuenta atrás mientras TopUp está activo y avisarte si cambia manualmente.</string>
     <string name="welcome_how_title">Cómo concederlo</string>
     <string name="welcome_how_body">A continuación tendrás el botón directo para autorizar con Shizuku (si está instalado) o el comando ADB listo para copiar al portapapeles con los pasos básicos para activar la Depuración USB o Depuración inalámbrica.</string>
     <string name="btn_accept_welcome">Aceptar y continuar</string>
@@ -93,6 +93,7 @@
     <string name="about_link_license">Licencia de la app</string>
     <string name="about_link_third_party">Licencias de terceros</string>
     <string name="about_link_permissions_system">Permisos y sistema</string>
+    <string name="about_link_user_guide">Guía de usuario</string>
     <string name="about_support_note">Si encuentras útil esta app, considera apoyar al desarrollador desde la web del proyecto o GitHub.</string>
     <string name="about_developed_by">Desarrollado por Victor Villena</string>
 
@@ -114,14 +115,19 @@
     <string name="charging_opt_title">Optimización de la carga</string>
     <string name="charging_opt_use_toggle">Usar optimización de la carga</string>
     <string name="charging_opt_adaptive_title">Carga inteligente</string>
-    <string name="charging_opt_adaptive_desc">Usa tus hábitos para alargar la vida útil de la batería cargando de forma constante hasta el 100 % antes de despertarte</string>
+    <string name="charging_opt_adaptive_desc">Termina la carga hasta el 100 % justo antes del momento que sueles desenchufar el dispositivo</string>
     <string name="charging_opt_limit_80_title">Limitar al 80 %</string>
-    <string name="charging_opt_limit_80_desc">El teléfono solo se cargará hasta el 80 % de su capacidad para alargar la vida útil de la batería</string>
+    <string name="charging_opt_limit_80_desc">Tu teléfono solo se cargará hasta el 80 % de batería</string>
     <string name="charging_opt_sync_notice">Gestiona la optimización de carga desde aquí en lugar de hacerlo en los Ajustes de Android. El sistema impide a las apps leer cambios manuales hechos en Ajustes salvo que Shizuku esté activo.</string>
     <string name="charging_opt_mode_off">Desactivada</string>
     <string name="charging_opt_mode_hours">%1$s · %2$d h</string>
-    <string name="main_sync_notice">Cambia la optimización de carga desde la tarjeta superior en lugar de hacerlo en los Ajustes de Android para mantener la app sincronizada.</string>
-    <string name="charging_opt_override_warning">Hay una carga al 100 % durante 24 h activa. Cambiar este ajuste cancelará el temporizador actual.</string>
+    <string name="main_sync_notice">Usa la tarjeta superior en lugar de los Ajustes de Android para mantener la app sincronizada.</string>
+    <string name="main_sync_notice_why">¿Por qué?</string>
+    <string name="main_sync_notice_explanation">Android impide a las apps leer los cambios hechos manualmente en Ajustes del sistema salvo que Shizuku esté activo. Al cambiarlos desde TopUp, la app conoce en todo momento tu configuración actual para funcionar de forma fiable.</string>
+    <string name="charging_opt_override_pill">TopUp (24 h) activo</string>
+    <string name="charging_opt_override_warning">Cambiar el modo de optimización de la carga detendrá el temporizador de TopUp.</string>
+    <string name="charging_opt_topup_label">TopUp</string>
+    <string name="charging_opt_topup_adaptive_label">TopUp (Inteligente)</string>
     <string name="adb_sync_dialog_title">Elige tu modo de carga actual (configuración ADB)</string>
     <string name="adb_sync_dialog_note">Se aplicará la configuración seleccionada independientemente de tu configuración actual.</string>
     <string name="adb_sync_dialog_confirm">Aplicar</string>

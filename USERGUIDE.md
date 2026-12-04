@@ -23,20 +23,20 @@ Android requires a one-time permission before the app can change your charging l
 ---
 
 ## 3. Daily Use
-1. Open **TopUp Battery** and tap **Charge to 100% for 24 hours**.
-2. *(Optional)* Turn on **Keep Adaptive Charging** if you want your Pixel to still pace overnight charging while allowing 100%.
+1. Open **TopUp Battery** and tap **Start TopUp (24h)**.
+2. *(Optional)* Inside the **Charging optimization** screen, turn on **Adaptive Charging in TopUp** if you want your Pixel to still pace overnight charging while allowing 100%.
 3. After **24 hours**, your Pixel automatically goes back to the **80% limit**.
 
 ### Want to stop early?
-Tap **Cancel and return to 80%** in the app, in the notification, or from the Quick Settings tile.
+Tap **Stop TopUp** in the app or in the notification, or tap the **TopUp** Quick Settings tile.
 
 ### Quick Settings Shortcut
-After setup, tap **Add Quick Settings tile** on the main screen to pin **Charge 100%** to your notification shade. Once added, that setup card disappears automatically.
+After setup, tap **Add Quick Settings tile** on the main screen to pin **TopUp** to your notification shade. Once added, that setup card disappears automatically.
 
 ---
 
 ## 4. Changing Your Charging Mode
-Need to switch between **Limit to 80%**, **Adaptive charging**, and **Off**?
+Need to switch between **Limit to 80%**, **Adaptive Charging**, and **Off**?
 
 - Always tap the **Charging optimization** card inside **TopUp Battery** instead of Android System Settings.
 - That keeps the app in sync without needing Shizuku running in the background.

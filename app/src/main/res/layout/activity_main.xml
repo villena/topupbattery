@@ -54,7 +54,7 @@
             android:id="@+id/cardBatteryIllustration"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="32dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
             app:cardCornerRadius="28dp"
             app:strokeWidth="0dp">
@@ -70,16 +70,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="132dp"
                     android:padding="6dp" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:justificationMode="inter_word"
-                    android:letterSpacing="0"
-                    android:text="@string/app_subtitle"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -140,6 +130,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
                         android:includeFontPadding="false"
+                        android:paddingStart="1dp"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textFontWeight="400" />
@@ -174,50 +165,33 @@
                     android:id="@+id/tvStatusDescription"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="4dp"
                     android:justificationMode="inter_word"
                     android:letterSpacing="0"
-                    android:minLines="3"
+                    android:minLines="2"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnPrimaryAction"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.divider.MaterialDivider
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="16dp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchKeepAdaptive"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/switch_keep_adaptive_title"
-                    android:textAppearance="?attr/textAppearanceBodyMedium" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:justificationMode="inter_word"
-                    android:letterSpacing="0"
-                    android:text="@string/switch_keep_adaptive_summary"
-                    android:textAppearance="?attr/textAppearanceBodySmall"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
-                <com.google.android.material.divider.MaterialDivider
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginVertical="14dp" />
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="36dp"
+                    android:minWidth="208dp"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="20dp"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    app:cornerRadius="28dp"
+                    app:iconGravity="textStart"
+                    app:iconPadding="10dp"
+                    app:iconSize="20dp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="36dp"
                     android:gravity="top"
                     android:orientation="horizontal">
 
@@ -230,6 +204,7 @@
                         app:tint="?attr/colorOnSurfaceVariant" />
 
                     <TextView
+                        android:id="@+id/tvMainSyncNotice"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="8dp"
@@ -238,6 +213,17 @@
                         android:textAppearance="?attr/textAppearanceBodySmall"
                         android:textColor="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvMainSyncNoticeDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginTop="6dp"
+                    android:text="@string/main_sync_notice_explanation"
+                    android:textAppearance="?attr/textAppearanceBodySmall"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -272,7 +258,7 @@
                     android:layout_marginTop="14dp"
                     android:text="@string/welcome_what_does_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textStyle="bold" />
+                    android:textFontWeight="500" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -300,7 +286,7 @@
                     android:layout_marginTop="12dp"
                     android:text="@string/welcome_what_not_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textStyle="bold" />
+                    android:textFontWeight="500" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -318,9 +304,10 @@
                     android:layout_marginTop="12dp"
                     android:text="@string/welcome_permissions_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textStyle="bold" />
+                    android:textFontWeight="500" />
 
                 <TextView
+                    android:id="@+id/tvWelcomePermissionsBody"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -336,7 +323,7 @@
                     android:layout_marginTop="12dp"
                     android:text="@string/welcome_how_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textStyle="bold" />
+                    android:textFontWeight="500" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -380,7 +367,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/setup_guide_title"
                     android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textStyle="bold" />
+                    android:textFontWeight="500" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -399,7 +386,7 @@
                     android:layout_marginTop="14dp"
                     android:text="@string/shizuku_section_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textStyle="bold" />
+                    android:textFontWeight="500" />
 
                 <TextView
                     android:id="@+id/tvShizukuStatus"
@@ -430,7 +417,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/adb_section_title"
                     android:textAppearance="?attr/textAppearanceTitleSmall"
-                    android:textStyle="bold" />
+                    android:textFontWeight="500" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -448,7 +435,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="?attr/colorSurfaceVariant"
-                    android:fontFamily="monospace"
+                    android:fontFamily="@font/google_sans_code"
                     android:padding="12dp"
                     android:textIsSelectable="true"
                     android:textSize="12sp" />
@@ -491,7 +478,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:justificationMode="inter_word"
                     android:letterSpacing="0"
                     android:text="@string/tile_card_description"

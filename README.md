@@ -34,14 +34,14 @@ An independent Android utility for Google Pixel devices that lets you temporaril
 Pixel phones running Android 15+ include a native **Limit to 80%** charging optimization setting (`charge_optimization_mode`), but disabling it manually in System Settings leaves it off until you remember to turn it back on. TopUp Battery automates the round-trip safely:
 
 1. **Grant once:** Authorize `WRITE_SECURE_SETTINGS` once via **Shizuku** (on-device, no PC) or **ADB**. No root access is required, and Shizuku does not need to stay running afterward.
-2. **Tap for 100%:** When the 80% limit is active, tap the button in the app—or the **Charge 100%** Quick Settings tile—to save your current battery settings and temporarily allow charging to 100% (optionally keeping **Adaptive Charging** enabled).
-3. **Automatic 24h restore & safeguards:** A `WorkManager` task (`ResetChargeLimitWorker`) automatically restores your 80% limit after 24 hours. Use TopUp Battery's built-in **Charging optimization** screen (the **Charging optimization** card) to switch between *Limit to 80%*, *Adaptive charging*, and *Off* so the app always stays in sync (Android restricts reading manual changes made in System Settings unless Shizuku is running).
+2. **Tap for 100%:** When the 80% limit is active, tap **Start TopUp (24h)** in the app—or the **TopUp** Quick Settings tile—to bypass the 80% charging limit and charge to 100% for 24 hours (optionally keeping **Adaptive Charging** enabled).
+3. **Automatic 24h restore & safeguards:** A `WorkManager` task (`ResetChargeLimitWorker`) automatically restores your 80% limit after 24 hours. Use TopUp Battery's built-in **Charging optimization** screen (the **Charging optimization** card) to switch between *Limit to 80%*, *Adaptive Charging*, and *Off* so the app always stays in sync (Android restricts reading manual changes made in System Settings unless Shizuku is running).
 
 ## Features
 - **One-tap 24-hour 100% charge:** Temporarily switches off the 80% limit (optionally keeping Adaptive Charging enabled) and restores it automatically after 24 hours.
-- **Built-in Charging Optimization Screen:** Replicates Pixel's Charging optimization settings (accessible via the the **Charging optimization** card) so you can switch between *Limit to 80%*, *Adaptive charging*, and *Off* directly inside the app.
+- **Built-in Charging Optimization Screen:** Replicates Pixel's Charging optimization settings (accessible via the **Charging optimization** card) so you can switch between *Limit to 80%*, *Adaptive Charging*, and *Off* directly inside the app.
 - **Quick Settings Tile:** Enable or cancel the 24-hour 100% charge directly from your Pixel's Quick Settings panel.
-- **Live Notification Countdown:** Shows the remaining time with a quick **Cancel and return to 80%** action.
+- **Live Notification Countdown:** Shows the remaining time with a quick **Stop TopUp** action.
 - **External Change Detection:** When Shizuku is active (or on compatible builds), automatically cancels the override and notifies you if you manually change battery settings in Android Settings while the timer is active.
 - **Reactive Battery Illustration:** Visualizes the current charging limit state (80% limit active, animating 80% → 100%, or disabled).
 - **Per-app Language Support:** English (default) and Spanish (`values-es`).
