@@ -336,6 +336,16 @@ class MainActivity : AppCompatActivity() {
         binding.tvMainSyncNotice.text = builder
         binding.tvMainSyncNotice.movementMethod = LinkMovementMethod.getInstance()
         binding.tvMainSyncNotice.highlightColor = Color.TRANSPARENT
+        updateMainSyncNoticeDetail()
+    }
+
+    private fun updateMainSyncNoticeDetail() {
+        val base = getString(R.string.main_sync_notice_explanation)
+        binding.tvMainSyncNoticeDetail.text = if (repository.isTileAdded) {
+            "$base ${getString(R.string.main_sync_notice_explanation_tile_tip)}"
+        } else {
+            base
+        }
     }
 
     private fun setupWelcomePermissionsCodeStyle() {
@@ -434,6 +444,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshUi() {
         updateAddTileButton()
+        updateMainSyncNoticeDetail()
 
         val hasPermission = repository.syncPermissionState()
         if (hasPermission) {

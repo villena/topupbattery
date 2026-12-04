@@ -40,7 +40,7 @@ Pixel phones running Android 15+ include a native **Limit to 80%** charging opti
 ## Features
 - **One-tap 24-hour 100% charge:** Temporarily switches off the 80% limit (optionally keeping Adaptive Charging enabled) and restores it automatically after 24 hours.
 - **Built-in Charging Optimization Screen:** Replicates Pixel's Charging optimization settings (accessible via the **Charging optimization** card) so you can switch between *Limit to 80%*, *Adaptive Charging*, and *Off* directly inside the app.
-- **Quick Settings Tile:** Enable or cancel the 24-hour 100% charge directly from your Pixel's Quick Settings panel.
+- **Quick Settings Tile:** Tap the **TopUp Battery** tile in your Pixel's Quick Settings panel to start or stop TopUp, or touch and hold it to open **Charging optimization**.
 - **Live Notification Countdown:** Shows the remaining time with a quick **Stop TopUp** action.
 - **External Change Detection:** When Shizuku is active (or on compatible builds), automatically cancels the override and notifies you if you manually change battery settings in Android Settings while the timer is active.
 - **Reactive Battery Illustration:** Visualizes the current charging limit state (80% limit active, animating 80% → 100%, or disabled).

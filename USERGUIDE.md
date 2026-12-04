@@ -28,10 +28,12 @@ Android requires a one-time permission before the app can change your charging l
 3. After **24 hours**, your Pixel automatically goes back to the **80% limit**.
 
 ### Want to stop early?
-Tap **Stop TopUp** in the app or in the notification, or tap the **TopUp** Quick Settings tile.
+Tap **Stop TopUp** in the app or in the notification, or tap the **TopUp Battery** Quick Settings tile.
 
 ### Quick Settings Shortcut
-After setup, tap **Add Quick Settings tile** on the main screen to pin **TopUp** to your notification shade. Once added, that setup card disappears automatically.
+After setup, tap **Add Quick Settings tile** on the main screen to pin **TopUp Battery** to your notification shade. Once added, that setup card disappears automatically.
+- **Tap** the tile to start or stop TopUp without opening the app.
+- **Touch and hold** the tile to jump straight to **Charging optimization**.
 
 ---
 

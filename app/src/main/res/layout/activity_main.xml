@@ -220,6 +220,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="24dp"
                     android:layout_marginTop="6dp"
+                    android:justificationMode="inter_word"
                     android:text="@string/main_sync_notice_explanation"
                     android:textAppearance="?attr/textAppearanceBodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant"

@@ -3,7 +3,7 @@
     <string name="app_title_main">TopUp Battery</string>
     <string name="app_title_sub">for Pixel</string>
     <string name="app_subtitle">Carga tu Pixel al 100 % de forma puntual durante 24 horas y vuelve automáticamente al límite del 80 %.</string>
-    <string name="tile_label">TopUp</string>
+    <string name="tile_label">TopUp Battery</string>
 
     <string name="tile_subtitle_active">Activo · %1$s</string>
     <string name="tile_subtitle_limit_80_ready">Desactivado</string>
@@ -27,7 +27,7 @@
     <string name="switch_keep_adaptive_summary">Desactivada: carga directo al 100 %.</string>
 
     <string name="tile_card_title">Acceso en Ajustes rápidos</string>
-    <string name="tile_card_description">Añade un botón en los Ajustes Rápidos de tu Pixel para iniciar o detener TopUp (24 h) sin abrir la app.</string>
+    <string name="tile_card_description">Añade un icono en los Ajustes Rápidos de tu Pixel. Tócalo para iniciar o detener TopUp, o mantenlo pulsado para abrir Optimización de la carga.</string>
     <string name="btn_add_tile">Añadir icono a Ajustes Rápidos</string>
     <string name="btn_tile_already_added">Icono añadido a Ajustes Rápidos</string>
     <string name="tile_added_toast">Icono añadido a los Ajustes Rápidos</string>
@@ -124,6 +124,7 @@
     <string name="main_sync_notice">Usa la tarjeta superior en lugar de los Ajustes de Android para mantener la app sincronizada.</string>
     <string name="main_sync_notice_why">¿Por qué?</string>
     <string name="main_sync_notice_explanation">Android impide a las apps leer los cambios hechos manualmente en Ajustes del sistema salvo que Shizuku esté activo. Al cambiarlos desde TopUp, la app conoce en todo momento tu configuración actual para funcionar de forma fiable.</string>
+    <string name="main_sync_notice_explanation_tile_tip">Consejo: mantén pulsado el icono de Ajustes Rápidos para abrirla directamente.</string>
     <string name="charging_opt_override_pill">TopUp (24 h) activo</string>
     <string name="charging_opt_override_warning">Cambiar el modo de optimización de la carga detendrá el temporizador de TopUp.</string>
     <string name="charging_opt_topup_label">TopUp</string>

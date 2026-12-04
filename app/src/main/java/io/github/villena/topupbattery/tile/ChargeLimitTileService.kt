@@ -20,12 +20,24 @@ import io.github.villena.topupbattery.ui.MainActivity
 class ChargeLimitTileService : TileService() {
 
     private lateinit var repository: ChargeLimitRepository
+    private val mainHandler = Handler(Looper.getMainLooper())
     private var isObserverRegistered = false
+    private var isListening = false
 
-    private val settingsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+    private val countdownTicker = object : Runnable {
+        override fun run() {
+            if (!isListening) return
+            repository.checkAndHandleExternalChange()
+            updateTileState()
+            scheduleNextMinuteTick()
+        }
+    }
+
+    private val settingsObserver = object : ContentObserver(mainHandler) {
         override fun onChange(selfChange: Boolean) {
             repository.checkAndHandleExternalChange()
             updateTileState()
+            scheduleNextMinuteTick()
         }
     }
 
@@ -49,14 +61,18 @@ class ChargeLimitTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
+        isListening = true
         repository.isTileAdded = true
         repository.checkAndHandleExternalChange()
         repository.ensureOverrideNotificationVisible()
         registerSettingsObserver()
         updateTileState()
+        scheduleNextMinuteTick()
     }
 
     override fun onStopListening() {
+        isListening = false
+        mainHandler.removeCallbacks(countdownTicker)
         unregisterSettingsObserver()
         super.onStopListening()
     }
@@ -80,6 +96,7 @@ class ChargeLimitTileService : TileService() {
                 repository.startOneTime100Override()
             }
             updateTileState()
+            scheduleNextMinuteTick()
         }
 
         if (isLocked) {
@@ -118,6 +135,16 @@ class ChargeLimitTileService : TileService() {
         }
 
         tile.updateTile()
+    }
+
+    private fun scheduleNextMinuteTick() {
+        mainHandler.removeCallbacks(countdownTicker)
+        if (!isListening || !repository.isOneTime100Active) return
+        val diff = (repository.overrideDeadlineMillis - System.currentTimeMillis()).coerceAtLeast(0L)
+        if (diff == 0L) return
+        val rem = diff % 60_000L
+        val delayMs = (if (rem == 0L) 60_000L else rem) + 50L
+        mainHandler.postDelayed(countdownTicker, delayMs)
     }
 
     private fun openMainActivity() {

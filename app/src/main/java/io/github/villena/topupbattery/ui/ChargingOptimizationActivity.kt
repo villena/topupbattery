@@ -38,6 +38,11 @@ class ChargingOptimizationActivity : AppCompatActivity() {
         applySystemBarInsets()
 
         repository = ChargeLimitRepository(applicationContext)
+        if (!repository.hasWriteSecureSettings()) {
+            startActivity(android.content.Intent(this, MainActivity::class.java))
+            finish()
+            return
+        }
 
         binding.btnBack.setOnClickListener { finish() }
 

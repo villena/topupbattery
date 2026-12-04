@@ -3,7 +3,7 @@
     <string name="app_title_main">TopUp Battery</string>
     <string name="app_title_sub">for Pixel</string>
     <string name="app_subtitle">Temporarily charge your Pixel to 100% for 24 hours, then automatically return to the 80% limit.</string>
-    <string name="tile_label">TopUp</string>
+    <string name="tile_label">TopUp Battery</string>
 
     <string name="tile_subtitle_active">Active · %1$s</string>
     <string name="tile_subtitle_limit_80_ready">Off</string>
@@ -27,7 +27,7 @@
     <string name="switch_keep_adaptive_summary">When off, charges straight to 100%.</string>
 
     <string name="tile_card_title">Quick Settings access</string>
-    <string name="tile_card_description">Add a tile to your Pixel\'s Quick Settings to start or stop TopUp (24h) without opening the app.</string>
+    <string name="tile_card_description">Add a tile to your Pixel\'s Quick Settings. Tap it to start or stop TopUp, or touch and hold to open Charging optimization.</string>
     <string name="btn_add_tile">Add Quick Settings tile</string>
     <string name="btn_tile_already_added">Quick Settings tile added</string>
     <string name="tile_added_toast">Tile added to Quick Settings</string>
@@ -131,6 +131,7 @@
     <string name="main_sync_notice">Use the Charging optimization card above instead of Android Settings to stay in sync.</string>
     <string name="main_sync_notice_why">Why?</string>
     <string name="main_sync_notice_explanation">Android restricts third-party apps from reading manual changes made in System Settings unless Shizuku is running. Changing them from TopUp keeps the app aware of your current mode at all times for a reliable experience.</string>
+    <string name="main_sync_notice_explanation_tile_tip">Tip: touch and hold the Quick Settings tile to open it directly.</string>
     <string name="charging_opt_override_pill">TopUp (24h) active</string>
     <string name="charging_opt_override_warning">Changing your charging optimization mode will stop the active TopUp timer.</string>
     <string name="charging_opt_topup_label">TopUp</string>
