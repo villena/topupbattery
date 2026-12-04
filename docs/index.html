@@ -228,10 +228,20 @@
       margin-bottom: 14px;
     }
 
+    .mobile-break {
+      display: none;
+    }
+
     @media (max-width: 900px) {
       .hero-tagline {
         margin-left: auto;
         margin-right: auto;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .mobile-break {
+        display: inline;
       }
     }
 
@@ -893,7 +903,7 @@
           </svg>
         </h1>
         <p class="hero-tagline">
-          Bypass Pixel’s charging limit once with a single tap.
+          Bypass Pixel’s charging limit<br class="mobile-break" /> once with a single tap.
         </p>
         <div class="store-actions">
           <div class="store-slot">
