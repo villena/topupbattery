@@ -4,9 +4,14 @@
 package io.github.villena.topupbattery.data
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.BatteryManager
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -14,8 +19,10 @@ import android.service.quicksettings.TileService
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import io.github.villena.topupbattery.R
 import io.github.villena.topupbattery.automation.ResetChargeLimitWorker
@@ -23,6 +30,7 @@ import io.github.villena.topupbattery.automation.SettingsChangeJobService
 import io.github.villena.topupbattery.notification.NotificationHelper
 import io.github.villena.topupbattery.shizuku.ShizukuPermissionHelper
 import io.github.villena.topupbattery.tile.ChargeLimitTileService
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 
 enum class BatteryOptimizationState {
@@ -34,6 +42,8 @@ enum class BatteryOptimizationState {
 class ChargeLimitRepository(private val context: Context) {
 
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val tileComponent by lazy { ComponentName(context, ChargeLimitTileService::class.java) }
+    private val recentSecureValues = HashMap<String, Pair<Int, Long>>()
 
     fun hasWriteSecureSettings(): Boolean =
         ContextCompat.checkSelfPermission(
@@ -44,6 +54,7 @@ class ChargeLimitRepository(private val context: Context) {
     private fun cacheKeyFor(key: String): String = "$KEY_CACHED_SETTING_PREFIX$key"
 
     private fun cacheSecureInt(key: String, value: Int) {
+        recentSecureValues[key] = value to System.currentTimeMillis()
         prefs.edit { putInt(cacheKeyFor(key), value) }
     }
 
@@ -56,6 +67,10 @@ class ChargeLimitRepository(private val context: Context) {
             cacheSecureInt(key, 0)
             return 0
         } catch (_: SecurityException) {
+            val recent = recentSecureValues[key]
+            if (recent != null && System.currentTimeMillis() - recent.second < RECENT_CACHE_TTL_MS) {
+                return recent.first
+            }
             // In real APKs without testOnly, Android 12+ blocks direct reads of @hide keys.
             ShizukuPermissionHelper.readSecureInt(key).onSuccess { value ->
                 cacheSecureInt(key, value)
@@ -147,11 +162,17 @@ class ChargeLimitRepository(private val context: Context) {
     fun syncPermissionState(): Boolean {
         val granted = hasWriteSecureSettings()
         if (granted) {
-            hadPermissionBefore = true
-            hasAcceptedWelcome = true
+            if (!hadPermissionBefore || !hasAcceptedWelcome) {
+                prefs.edit {
+                    putBoolean(KEY_HAD_PERMISSION_BEFORE, true)
+                    putBoolean(KEY_WELCOME_ACCEPTED, true)
+                }
+            }
         } else if (hadPermissionBefore) {
-            hadPermissionBefore = false
-            hasAcceptedWelcome = false
+            prefs.edit {
+                putBoolean(KEY_HAD_PERMISSION_BEFORE, false)
+                putBoolean(KEY_WELCOME_ACCEPTED, false)
+            }
             if (isOneTime100Active) {
                 clearOverrideStateOnly()
             }
@@ -179,8 +200,22 @@ class ChargeLimitRepository(private val context: Context) {
         get() = prefs.getBoolean(KEY_OVERRIDE_NOTIFICATION_DISMISSED, false)
         set(value) = prefs.edit { putBoolean(KEY_OVERRIDE_NOTIFICATION_DISMISSED, value) }
 
+    var isWaitingForUnplug: Boolean
+        get() = prefs.getBoolean(KEY_WAITING_FOR_UNPLUG, false)
+        private set(value) = prefs.edit { putBoolean(KEY_WAITING_FOR_UNPLUG, value) }
+
     val isOneTime100Active: Boolean
         get() = overrideDeadlineMillis > 0L
+
+    fun isDeviceCharging(): Boolean {
+        val batteryStatus = context.registerReceiver(
+            null,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        )
+        val status = batteryStatus?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val plugged = batteryStatus?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        return plugged != 0 || status == BatteryManager.BATTERY_STATUS_CHARGING
+    }
 
     /**
      * Checks whether the user manually modified battery settings on the system
@@ -208,24 +243,28 @@ class ChargeLimitRepository(private val context: Context) {
         if (!hasWriteSecureSettings()) return false
         if (!isLimit80Enabled()) return false
 
-        previousChargeOptMode = getChargeOptimizationMode()
-        previousAdaptiveCharging = if (isAdaptiveChargingEnabled()) 1 else 0
-
+        val prevMode = 1
+        val prevAdaptive = 0
         val targetAdaptive = if (useAdaptiveDuringOverride) 1 else 0
-        expectedOverrideAdaptive = targetAdaptive
-
         val deadline = System.currentTimeMillis() + TimeUnit.HOURS.toMillis(OVERRIDE_HOURS)
 
         val updatedMode = writeSecureInt(SETTING_CHARGE_OPTIMIZATION_MODE, 0)
         val updatedAdaptive = writeSecureInt(SETTING_ADAPTIVE_CHARGING_ENABLED, targetAdaptive)
         if (!updatedMode || !updatedAdaptive) return false
 
-        overrideDeadlineMillis = deadline
-        isOverrideNotificationDismissed = false
-        scheduleDeadlineWorker()
-        SettingsChangeJobService.schedule(context)
-        NotificationHelper.showOverrideActiveNotification(context, deadline)
-        requestTileRefresh()
+        prefs.edit {
+            putInt(KEY_PREVIOUS_CHARGE_OPT_MODE, prevMode)
+            putInt(KEY_PREVIOUS_ADAPTIVE_CHARGING, prevAdaptive)
+            putInt(KEY_EXPECTED_OVERRIDE_ADAPTIVE, targetAdaptive)
+            putLong(KEY_OVERRIDE_DEADLINE_MILLIS, deadline)
+            putBoolean(KEY_OVERRIDE_NOTIFICATION_DISMISSED, false)
+        }
+        bgExecutor.execute {
+            scheduleDeadlineWorker()
+            SettingsChangeJobService.schedule(context)
+            NotificationHelper.showOverrideActiveNotification(context, deadline)
+            TileService.requestListeningState(context, tileComponent)
+        }
         showToast(R.string.toast_100_activated)
         return true
     }
@@ -234,7 +273,10 @@ class ChargeLimitRepository(private val context: Context) {
      * Cancels the 100% charge (manually or after the 24h expiration)
      * and restores the previous configuration.
      */
-    fun cancelOneTime100Override(showToastFeedback: Boolean = true): Boolean {
+    fun cancelOneTime100Override(
+        showToastFeedback: Boolean = true,
+        showCompletedNotification: Boolean = false
+    ): Boolean {
         if (!hasWriteSecureSettings()) return false
         val modeToRestore = previousChargeOptMode
         val adaptiveToRestore = previousAdaptiveCharging
@@ -243,11 +285,48 @@ class ChargeLimitRepository(private val context: Context) {
         val updatedMode = writeSecureInt(SETTING_CHARGE_OPTIMIZATION_MODE, modeToRestore)
         val updatedAdaptive = writeSecureInt(SETTING_ADAPTIVE_CHARGING_ENABLED, adaptiveToRestore)
         requestTileRefresh()
-        if (updatedMode && updatedAdaptive && showToastFeedback) {
-            showToast(R.string.toast_100_deactivated)
+        if (updatedMode && updatedAdaptive) {
+            if (showToastFeedback) {
+                showToast(R.string.toast_100_deactivated)
+            }
+            if (showCompletedNotification) {
+                NotificationHelper.showOverrideCompletedNotification(context)
+            }
         }
         return updatedMode && updatedAdaptive
     }
+
+    /**
+     * Handles an expired 24h timer: if the device is currently charging,
+     * enters the waiting-for-unplug state instead of cutting the charge.
+     * Returns true if the 80% limit was restored now.
+     */
+    fun handleDeadlineExpired(): Boolean {
+        if (!isOneTime100Active) return false
+        if (checkAndHandleExternalChange()) return false
+        if (!isDeadlineExpired()) return false
+
+        if (isDeviceCharging()) {
+            val wasWaiting = isWaitingForUnplug
+            isWaitingForUnplug = true
+            scheduleUnplugCheckWorker()
+            if (!wasWaiting) {
+                if (!isOverrideNotificationDismissed) {
+                    NotificationHelper.showWaitingForUnplugNotification(context)
+                }
+                requestTileRefresh()
+            }
+            return false
+        }
+
+        return cancelOneTime100Override(
+            showToastFeedback = false,
+            showCompletedNotification = true
+        )
+    }
+
+    fun handlePowerDisconnected(): Boolean =
+        isOneTime100Active && isDeadlineExpired() && handleDeadlineExpired()
 
     private fun showToast(resId: Int) {
         Handler(Looper.getMainLooper()).post {
@@ -263,23 +342,32 @@ class ChargeLimitRepository(private val context: Context) {
     fun ensureOverrideNotificationVisible() {
         if (!isOneTime100Active || isOverrideNotificationDismissed) return
         if (!NotificationHelper.isOverrideNotificationActive(context)) {
-            NotificationHelper.showOverrideActiveNotification(context, overrideDeadlineMillis)
+            if (isWaitingForUnplug || isDeadlineExpired()) {
+                NotificationHelper.showWaitingForUnplugNotification(context)
+            } else {
+                NotificationHelper.showOverrideActiveNotification(context, overrideDeadlineMillis)
+            }
         }
     }
 
     fun clearOverrideStateOnly() {
-        overrideDeadlineMillis = 0L
-        isOverrideNotificationDismissed = false
-        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME_DEADLINE_RESET)
-        SettingsChangeJobService.cancel(context)
-        NotificationHelper.cancelOverrideActiveNotification(context)
+        prefs.edit {
+            putLong(KEY_OVERRIDE_DEADLINE_MILLIS, 0L)
+            putBoolean(KEY_WAITING_FOR_UNPLUG, false)
+            putBoolean(KEY_OVERRIDE_NOTIFICATION_DISMISSED, false)
+        }
+        bgExecutor.execute {
+            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME_DEADLINE_RESET)
+            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME_UNPLUG_POLL)
+            SettingsChangeJobService.cancel(context)
+            NotificationHelper.cancelOverrideActiveNotification(context)
+        }
     }
 
     fun requestTileRefresh() {
-        TileService.requestListeningState(
-            context,
-            ComponentName(context, ChargeLimitTileService::class.java)
-        )
+        bgExecutor.execute {
+            TileService.requestListeningState(context, tileComponent)
+        }
     }
 
     private fun scheduleDeadlineWorker() {
@@ -294,10 +382,51 @@ class ChargeLimitRepository(private val context: Context) {
         )
     }
 
+    private fun scheduleUnplugCheckWorker() {
+        val unplugCheckRequest = PeriodicWorkRequestBuilder<ResetChargeLimitWorker>(
+            15,
+            TimeUnit.MINUTES
+        ).build()
+
+        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            WORK_NAME_UNPLUG_POLL,
+            ExistingPeriodicWorkPolicy.KEEP,
+            unplugCheckRequest
+        )
+    }
+
     companion object {
+        private val bgExecutor = Executors.newSingleThreadExecutor()
+
+        @SuppressLint("StaticFieldLeak") // Holds applicationContext only
+        @Volatile
+        private var instance: ChargeLimitRepository? = null
+
+        fun getInstance(context: Context): ChargeLimitRepository {
+            val appContext = context.applicationContext
+            val existing = instance
+            if (existing != null && existing.context === appContext) {
+                return existing
+            }
+            return synchronized(this) {
+                val locked = instance
+                if (locked != null && locked.context === appContext) {
+                    locked
+                } else {
+                    ChargeLimitRepository(appContext).also { instance = it }
+                }
+            }
+        }
+
         const val SETTING_CHARGE_OPTIMIZATION_MODE = "charge_optimization_mode"
         const val SETTING_ADAPTIVE_CHARGING_ENABLED = "adaptive_charging_enabled"
         const val OVERRIDE_HOURS = 24L
+        private const val RECENT_CACHE_TTL_MS = 1500L
+
+        fun observedSettingUris(): List<Uri> = listOf(
+            Settings.Secure.getUriFor(SETTING_CHARGE_OPTIMIZATION_MODE),
+            Settings.Secure.getUriFor(SETTING_ADAPTIVE_CHARGING_ENABLED)
+        )
 
         private const val PREFS_NAME = "charge_limit_prefs"
         private const val KEY_OVERRIDE_DEADLINE_MILLIS = "override_deadline_millis"
@@ -309,7 +438,9 @@ class ChargeLimitRepository(private val context: Context) {
         private const val KEY_WELCOME_ACCEPTED = "welcome_accepted"
         private const val KEY_HAD_PERMISSION_BEFORE = "had_permission_before"
         private const val KEY_OVERRIDE_NOTIFICATION_DISMISSED = "override_notification_dismissed"
+        private const val KEY_WAITING_FOR_UNPLUG = "waiting_for_unplug"
         private const val KEY_CACHED_SETTING_PREFIX = "cached_setting_"
         private const val WORK_NAME_DEADLINE_RESET = "reset_charge_limit_deadline"
+        private const val WORK_NAME_UNPLUG_POLL = "unplug_restore_poll"
     }
 }

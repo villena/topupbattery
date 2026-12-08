@@ -3,7 +3,5 @@
     <color name="btn_soft_green_fg">#0B4619</color>
     <color name="btn_soft_red_bg">#FADAD8</color>
     <color name="btn_soft_red_fg">#5C1111</color>
-    <color name="battery_empty_bg">#CBD5E1</color>
-    <color name="battery_fill_80">#475569</color>
     <color name="battery_fill_topup">#3EE67A</color>
 </resources>

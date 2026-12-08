@@ -12,6 +12,7 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
+import androidx.core.graphics.withClip
 import com.google.android.material.color.MaterialColors
 import io.github.villena.topupbattery.data.BatteryOptimizationState
 import kotlin.math.PI
@@ -57,10 +58,15 @@ class PixelChargingAnimationView @JvmOverloads constructor(
     private val wavePath = Path()
     private val checkPath = Path()
     private val batteryBounds = RectF()
+    private val bodyRect = RectF()
+    private val nubRect = RectF()
+    private val nubRadii = FloatArray(8)
     private var bodyRight = 0f
 
     private var mode: BatteryOptimizationState = BatteryOptimizationState.OFF
     private var animFraction = 0f
+    private var currentFillRatio = 0f
+    private var currentCheckProgress = 0f
 
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 4200L
@@ -76,24 +82,44 @@ class PixelChargingAnimationView @JvmOverloads constructor(
     fun setMode(newMode: BatteryOptimizationState) {
         if (mode == newMode) return
         mode = newMode
-        if (isAttachedToWindow) {
-            animator.cancel()
-            animFraction = 0f
-            animator.start()
-        }
+        animator.cancel()
+        animFraction = 0f
+        updateAnimationState()
         invalidate()
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        if (!animator.isStarted) {
-            animator.start()
-        }
+        updateAnimationState()
     }
 
     override fun onDetachedFromWindow() {
         animator.cancel()
         super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        updateAnimationState()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        updateAnimationState()
+    }
+
+    private fun updateAnimationState() {
+        val shouldAnimate = isAttachedToWindow &&
+            isShown &&
+            windowVisibility == VISIBLE &&
+            ValueAnimator.areAnimatorsEnabled()
+        if (shouldAnimate) {
+            if (!animator.isStarted) {
+                animator.start()
+            }
+        } else {
+            animator.cancel()
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -123,21 +149,18 @@ class PixelChargingAnimationView @JvmOverloads constructor(
         batteryBounds.set(left, top, totalRight, bottom)
 
         val bodyRadius = drawnH * 0.20f
-        batteryPath.addRoundRect(
-            RectF(left, top, bodyRight, bottom),
-            bodyRadius,
-            bodyRadius,
-            Path.Direction.CW
-        )
+        bodyRect.set(left, top, bodyRight, bottom)
+        batteryPath.addRoundRect(bodyRect, bodyRadius, bodyRadius, Path.Direction.CW)
 
         val nubHeight = drawnH * 0.34f
         val nubTop = top + (drawnH - nubHeight) / 2f
         val nubRadius = nubWidth * 0.45f
-        batteryPath.addRoundRect(
-            RectF(bodyRight - nubOverlap, nubTop, totalRight, nubTop + nubHeight),
-            floatArrayOf(0f, 0f, nubRadius, nubRadius, nubRadius, nubRadius, 0f, 0f),
-            Path.Direction.CW
-        )
+        nubRect.set(bodyRight - nubOverlap, nubTop, totalRight, nubTop + nubHeight)
+        nubRadii[2] = nubRadius
+        nubRadii[3] = nubRadius
+        nubRadii[4] = nubRadius
+        nubRadii[5] = nubRadius
+        batteryPath.addRoundRect(nubRect, nubRadii, Path.Direction.CW)
 
         checkPaint.strokeWidth = drawnH * 0.07f
     }
@@ -148,22 +171,22 @@ class PixelChargingAnimationView @JvmOverloads constructor(
 
         canvas.drawPath(batteryPath, trackPaint)
 
-        val (fillRatio, checkProgress) = computeAnimationValues()
+        computeAnimationValues()
+        val fillRatio = currentFillRatio
+        val checkProgress = currentCheckProgress
 
         if (fillRatio > 0f) {
-            canvas.save()
-            canvas.clipPath(batteryPath)
+            canvas.withClip(batteryPath) {
+                val totalW = batteryBounds.width()
+                val targetX = batteryBounds.left + totalW * fillRatio
 
-            val totalW = batteryBounds.width()
-            val targetX = batteryBounds.left + totalW * fillRatio
-
-            if (fillRatio >= 0.995f) {
-                canvas.drawRect(batteryBounds, fillPaint)
-            } else {
-                buildWaveFillPath(targetX)
-                canvas.drawPath(wavePath, fillPaint)
+                if (fillRatio >= 0.995f) {
+                    drawRect(batteryBounds, fillPaint)
+                } else {
+                    buildWaveFillPath(targetX)
+                    drawPath(wavePath, fillPaint)
+                }
             }
-            canvas.restore()
         }
 
         if (checkProgress > 0f) {
@@ -171,49 +194,51 @@ class PixelChargingAnimationView @JvmOverloads constructor(
         }
     }
 
-    private fun computeAnimationValues(): Pair<Float, Float> {
+    private fun computeAnimationValues() {
+        if (!ValueAnimator.areAnimatorsEnabled()) {
+            currentFillRatio = if (mode == BatteryOptimizationState.LIMIT_80) 0.78f else 1f
+            currentCheckProgress = 1f
+            return
+        }
         val t = animFraction
-        return when (mode) {
+        when (mode) {
             BatteryOptimizationState.OFF -> {
-                val fill = when {
+                currentFillRatio = when {
                     t < 0.50f -> easeInOut(t / 0.50f)
                     t < 0.92f -> 1f
                     else -> 1f - (t - 0.92f) / 0.08f
                 }
-                val check = when {
+                currentCheckProgress = when {
                     t in 0.52f..0.64f -> easeInOut((t - 0.52f) / 0.12f)
                     t in 0.64f..0.90f -> 1f
                     else -> 0f
                 }
-                fill to check
             }
             BatteryOptimizationState.ADAPTIVE -> {
-                val fill = when {
+                currentFillRatio = when {
                     t < 0.28f -> 0.78f * easeInOut(t / 0.28f)
                     t < 0.44f -> 0.78f
                     t < 0.64f -> 0.78f + 0.22f * easeInOut((t - 0.44f) / 0.20f)
                     t < 0.92f -> 1f
                     else -> 1f - (t - 0.92f) / 0.08f
                 }
-                val check = when {
+                currentCheckProgress = when {
                     t in 0.66f..0.76f -> easeInOut((t - 0.66f) / 0.10f)
                     t in 0.76f..0.90f -> 1f
                     else -> 0f
                 }
-                fill to check
             }
             BatteryOptimizationState.LIMIT_80 -> {
-                val fill = when {
+                currentFillRatio = when {
                     t < 0.42f -> 0.78f * easeInOut(t / 0.42f)
                     t < 0.92f -> 0.78f
                     else -> 0.78f * (1f - (t - 0.92f) / 0.08f)
                 }
-                val check = when {
+                currentCheckProgress = when {
                     t in 0.46f..0.58f -> easeInOut((t - 0.46f) / 0.12f)
                     t in 0.58f..0.90f -> 1f
                     else -> 0f
                 }
-                fill to check
             }
         }
     }
@@ -248,34 +273,9 @@ class PixelChargingAnimationView @JvmOverloads constructor(
         val centerY = batteryBounds.centerY()
         val size = batteryBounds.height() * 0.24f
 
-        val startX = centerX - size * 0.55f
-        val startY = centerY + size * 0.05f
-        val midX = centerX - size * 0.12f
-        val midY = centerY + size * 0.48f
-        val endX = centerX + size * 0.65f
-        val endY = centerY - size * 0.42f
-
-        checkPath.reset()
-        checkPath.moveTo(startX, startY)
-        if (progress <= 0.4f) {
-            val seg = progress / 0.4f
-            checkPath.lineTo(
-                startX + (midX - startX) * seg,
-                startY + (midY - startY) * seg
-            )
-        } else {
-            val seg = (progress - 0.4f) / 0.6f
-            checkPath.lineTo(midX, midY)
-            checkPath.lineTo(
-                midX + (endX - midX) * seg,
-                midY + (endY - midY) * seg
-            )
-        }
+        BatteryCanvasUtils.populateCheckmarkPath(checkPath, centerX, centerY, size, progress)
         canvas.drawPath(checkPath, checkPaint)
     }
 
-    private fun easeInOut(x: Float): Float {
-        val c = x.coerceIn(0f, 1f)
-        return c * c * (3f - 2f * c)
-    }
+    private fun easeInOut(x: Float): Float = BatteryCanvasUtils.easeInOut(x)
 }

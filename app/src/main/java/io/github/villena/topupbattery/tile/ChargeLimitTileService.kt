@@ -9,7 +9,6 @@ import android.database.ContentObserver
 import android.graphics.drawable.Icon
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import io.github.villena.topupbattery.R
@@ -21,6 +20,7 @@ class ChargeLimitTileService : TileService() {
 
     private lateinit var repository: ChargeLimitRepository
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val tileIcon by lazy { Icon.createWithResource(this, R.drawable.ic_battery_limit) }
     private var isObserverRegistered = false
     private var isListening = false
 
@@ -43,27 +43,33 @@ class ChargeLimitTileService : TileService() {
 
     override fun onCreate() {
         super.onCreate()
-        repository = ChargeLimitRepository(applicationContext)
+        repository = ChargeLimitRepository.getInstance(applicationContext)
     }
 
     override fun onTileAdded() {
         super.onTileAdded()
-        repository.isTileAdded = true
+        if (!repository.isTileAdded) {
+            repository.isTileAdded = true
+        }
         repository.checkAndHandleExternalChange()
         updateTileState()
-        repository.requestTileRefresh()
     }
 
     override fun onTileRemoved() {
-        repository.isTileAdded = false
+        if (repository.isTileAdded) {
+            repository.isTileAdded = false
+        }
         super.onTileRemoved()
     }
 
     override fun onStartListening() {
         super.onStartListening()
         isListening = true
-        repository.isTileAdded = true
+        if (!repository.isTileAdded) {
+            repository.isTileAdded = true
+        }
         repository.checkAndHandleExternalChange()
+        repository.handleDeadlineExpired()
         repository.ensureOverrideNotificationVisible()
         registerSettingsObserver()
         updateTileState()
@@ -108,7 +114,7 @@ class ChargeLimitTileService : TileService() {
 
     private fun updateTileState() {
         val tile = qsTile ?: return
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_battery_limit)
+        tile.icon = tileIcon
         tile.label = getString(R.string.tile_label)
 
         when {
@@ -118,11 +124,15 @@ class ChargeLimitTileService : TileService() {
             }
             repository.isOneTime100Active -> {
                 tile.state = Tile.STATE_ACTIVE
-                val remaining = NotificationHelper.formatRemainingTime(
-                    this,
-                    repository.overrideDeadlineMillis
-                )
-                tile.subtitle = getString(R.string.tile_subtitle_active, remaining)
+                tile.subtitle = if (repository.isWaitingForUnplug || repository.isDeadlineExpired()) {
+                    getString(R.string.tile_subtitle_waiting_unplug)
+                } else {
+                    val remaining = NotificationHelper.formatRemainingTime(
+                        this,
+                        repository.overrideDeadlineMillis
+                    )
+                    getString(R.string.tile_subtitle_active, remaining)
+                }
             }
             repository.isLimit80Enabled() -> {
                 tile.state = Tile.STATE_INACTIVE
@@ -162,10 +172,9 @@ class ChargeLimitTileService : TileService() {
 
     private fun registerSettingsObserver() {
         if (isObserverRegistered) return
-        val modeUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_CHARGE_OPTIMIZATION_MODE)
-        val adaptiveUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_ADAPTIVE_CHARGING_ENABLED)
-        contentResolver.registerContentObserver(modeUri, false, settingsObserver)
-        contentResolver.registerContentObserver(adaptiveUri, false, settingsObserver)
+        ChargeLimitRepository.observedSettingUris().forEach { uri ->
+            contentResolver.registerContentObserver(uri, false, settingsObserver)
+        }
         isObserverRegistered = true
     }
 

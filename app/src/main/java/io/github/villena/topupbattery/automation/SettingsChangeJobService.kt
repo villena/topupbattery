@@ -9,7 +9,6 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
-import android.provider.Settings
 import io.github.villena.topupbattery.data.ChargeLimitRepository
 
 /**
@@ -20,7 +19,7 @@ import io.github.villena.topupbattery.data.ChargeLimitRepository
 class SettingsChangeJobService : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
-        val repository = ChargeLimitRepository(applicationContext)
+        val repository = ChargeLimitRepository.getInstance(applicationContext)
         if (repository.isOneTime100Active) {
             val handledExternal = repository.checkAndHandleExternalChange()
             if (!handledExternal) {
@@ -38,25 +37,19 @@ class SettingsChangeJobService : JobService() {
 
         fun schedule(context: Context) {
             val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
-            val modeUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_CHARGE_OPTIMIZATION_MODE)
-            val adaptiveUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_ADAPTIVE_CHARGING_ENABLED)
-
-            val jobInfo = JobInfo.Builder(
+            val builder = JobInfo.Builder(
                 JOB_ID,
                 ComponentName(context, SettingsChangeJobService::class.java)
             )
-                .addTriggerContentUri(
+            ChargeLimitRepository.observedSettingUris().forEach { uri ->
+                builder.addTriggerContentUri(
                     JobInfo.TriggerContentUri(
-                        modeUri,
+                        uri,
                         JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS
                     )
                 )
-                .addTriggerContentUri(
-                    JobInfo.TriggerContentUri(
-                        adaptiveUri,
-                        JobInfo.TriggerContentUri.FLAG_NOTIFY_FOR_DESCENDANTS
-                    )
-                )
+            }
+            val jobInfo = builder
                 .setTriggerContentUpdateDelay(500L)
                 .setTriggerContentMaxDelay(2000L)
                 .build()

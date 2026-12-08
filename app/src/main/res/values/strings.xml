@@ -1,20 +1,21 @@
 <resources>
     <string name="app_name">TopUp Battery</string>
-    <string name="app_title_main">TopUp Battery</string>
-    <string name="app_title_sub">for Pixel</string>
-    <string name="app_subtitle">Temporarily charge your Pixel to 100% for 24 hours, then automatically return to the 80% limit.</string>
+    <string name="about_separator_dot" translatable="false">·</string>
     <string name="tile_label">TopUp Battery</string>
 
     <string name="tile_subtitle_active">Active · %1$s</string>
+    <string name="tile_subtitle_waiting_unplug">Until unplugged</string>
     <string name="tile_subtitle_limit_80_ready">Off</string>
     <string name="tile_subtitle_setup_needed">Set up in app</string>
     <string name="tile_subtitle_permission_needed">Permission required</string>
 
     <string name="status_title_limit_80">80% limit active</string>
-    <string name="status_desc_limit_80">Your Pixel stops charging at 80%. Start TopUp to charge to 100% for 24 hours.</string>
+    <string name="status_desc_limit_80" formatted="false">Your Pixel stops charging at 80%. Start TopUp to charge to 100% for 24 hours.</string>
 
     <string name="status_title_one_time_100">TopUp active</string>
     <string name="status_desc_one_time_100">Charging to 100%% (%1$s remaining). Will restore the 80%% limit automatically.</string>
+    <string name="status_title_waiting_unplug">Waiting for unplug</string>
+    <string name="status_desc_waiting_unplug">Time is up. Will restore the 80% limit once unplugged.</string>
 
     <string name="status_title_limit_disabled">80% limit disabled</string>
     <string name="status_desc_mode_off">Charging optimization is currently off. Enable \"Limit to 80%\" in Charging optimization to use TopUp.</string>
@@ -24,7 +25,8 @@
     <string name="btn_cancel_100_24h">Stop TopUp</string>
     <string name="btn_open_battery_settings">Open charging optimization</string>
     <string name="switch_keep_adaptive_title">Adaptive Charging in TopUp</string>
-    <string name="switch_keep_adaptive_summary">When off, charges straight to 100%.</string>
+    <string name="switch_keep_adaptive_summary">Off: direct charge to 100%</string>
+    <string name="switch_keep_adaptive_summary_on">On: adaptive charge to 100%</string>
 
     <string name="tile_card_title">Quick Settings access</string>
     <string name="tile_card_description">Add a tile to your Pixel\'s Quick Settings. Tap it to start or stop TopUp, or touch and hold to open Charging optimization.</string>
@@ -47,13 +49,15 @@
     <string name="adb_section_title">Option 2: Using ADB (from PC)</string>
     <string name="adb_steps">1. Enable USB debugging or Wireless debugging in Developer options.\n2. Connect your Pixel to your PC and run this command:</string>
     <string name="btn_copy_adb">Copy ADB command</string>
-    <string name="adb_copied_toast">ADB command copied to clipboard</string>
 
     <string name="grant_success_toast">WRITE_SECURE_SETTINGS permission granted!</string>
     <string name="grant_error_toast">Could not grant permission: %1$s</string>
+    <string name="shizuku_error_not_running">Shizuku service is not running.</string>
+    <string name="shizuku_error_no_permission">App does not have Shizuku permission.</string>
+    <string name="shizuku_error_pm_grant_exit">pm grant exited with code %1$d</string>
 
     <string name="toast_100_activated">TopUp started for 24h</string>
-    <string name="toast_100_deactivated">TopUp stopped. Returning to 80%%.</string>
+    <string name="toast_100_deactivated">TopUp stopped. Returning to 80%.</string>
 
     <!-- Notifications -->
     <string name="notif_channel_override_name">TopUp (24h)</string>
@@ -63,6 +67,10 @@
 
     <string name="notif_override_title">TopUp active</string>
     <string name="notif_override_text">Returns to 80%% at %1$s</string>
+    <string name="notif_waiting_unplug_title">Waiting for unplug</string>
+    <string name="notif_waiting_unplug_text">Time is up. Will return to 80% when unplugged.</string>
+    <string name="notif_completed_title">80% limit restored</string>
+    <string name="notif_completed_text">TopUp time ended, so charging optimization has returned to your 80% limit.</string>
     <string name="notif_action_cancel">Stop TopUp</string>
     <string name="remaining_time_format">%1$d h %2$02d min</string>
 
@@ -72,18 +80,18 @@
     <!-- Mandatory welcome -->
     <string name="welcome_title">The welcome message</string>
     <string name="welcome_what_does_title">What it does</string>
-    <string name="welcome_what_does_body">Temporarily switches Android\'s native charging limit setting from 80% to 100%.</string>
+    <string name="welcome_what_does_body" formatted="false">Temporarily switches Android\'s native charging limit setting from 80% to 100%.</string>
     <string name="welcome_sync_important">Important: manage your charging optimization from TopUp Battery rather than Android System Settings so the app stays in sync (otherwise, Shizuku must be running for the app to read changes made in System Settings).</string>
     <string name="welcome_what_not_title">What it does NOT do</string>
     <string name="welcome_what_not_body">It does not require root access, does not permanently modify system files, and does not access your personal data.</string>
     <string name="welcome_permissions_title">Permissions needed</string>
-    <string name="welcome_permissions_body">• WRITE_SECURE_SETTINGS: required to switch the native system charging limit between 80% and 100%.\n• Notifications (optional): to show the countdown while TopUp is active and alert you if changed manually.</string>
+    <string name="welcome_permissions_body" formatted="false">• WRITE_SECURE_SETTINGS: required to switch the native system charging limit between 80% and 100%.\n• Notifications (optional): to show the countdown while TopUp is active and alert you if changed manually.</string>
     <string name="welcome_how_title">How to grant it</string>
     <string name="welcome_how_body">Next, you will get a direct button to authorize via Shizuku (if installed) or the ADB command ready to copy to your clipboard with basic steps to enable USB debugging or Wireless debugging.</string>
     <string name="btn_accept_welcome">Accept and continue</string>
 
     <!-- About / Legal -->
-    <string name="about_card_title">The boring part</string>
+    <string name="about_card_title">The boring stuff</string>
     <string name="about_app_version_prefix">TopUp Battery · v%1$s · </string>
     <string name="about_github_label">GitHub</string>
     <string name="about_website_label">Website</string>
@@ -111,7 +119,6 @@
     <string name="about_shizuku_not_running">Unavailable (service inactive)</string>
     <string name="about_btn_app_settings">App settings</string>
     <string name="about_btn_copy_diagnostic">Copy diagnostic info</string>
-    <string name="about_diagnostic_copied_toast">Diagnostic info copied</string>
     <string name="about_btn_close">Close</string>
 
     <!-- Charging optimization settings screen -->
@@ -124,18 +131,19 @@
     <string name="charging_opt_adaptive_title">Adaptive Charging</string>
     <string name="charging_opt_adaptive_desc">Finishes charging to 100% right before you normally unplug</string>
     <string name="charging_opt_limit_80_title">Limit to 80%</string>
-    <string name="charging_opt_limit_80_desc">Your phone will only charge to 80% battery</string>
+    <string name="charging_opt_limit_80_desc" formatted="false">Your phone will only charge to 80% battery</string>
     <string name="charging_opt_sync_notice">Manage your charging optimization here rather than in Android System Settings. Android restricts third-party apps from reading manual changes made in System Settings unless Shizuku is running.</string>
     <string name="charging_opt_mode_off">Off</string>
     <string name="charging_opt_mode_hours">%1$s · %2$d h</string>
-    <string name="main_sync_notice">Use the Charging optimization card above instead of Android Settings to stay in sync.</string>
+    <string name="main_sync_notice">Use the Charging optimization card above instead of Android Battery Settings to stay in sync.</string>
     <string name="main_sync_notice_why">Why?</string>
     <string name="main_sync_notice_explanation">Android restricts third-party apps from reading manual changes made in System Settings unless Shizuku is running. Changing them from TopUp keeps the app aware of your current mode at all times for a reliable experience.</string>
     <string name="main_sync_notice_explanation_tile_tip">Tip: touch and hold the Quick Settings tile to open it directly.</string>
-    <string name="charging_opt_override_pill">TopUp (24h) active</string>
+    <string name="charging_opt_override_pill">TopUp active</string>
     <string name="charging_opt_override_warning">Changing your charging optimization mode will stop the active TopUp timer.</string>
     <string name="charging_opt_topup_label">TopUp</string>
     <string name="charging_opt_topup_adaptive_label">TopUp (Adaptive)</string>
+    <string name="charging_opt_mode_waiting_unplug">%1$s · Waiting for unplug</string>
     <string name="adb_sync_dialog_title">Select your current charging mode (ADB setup)</string>
     <string name="adb_sync_dialog_note">The selected configuration will be applied regardless of your current settings.</string>
     <string name="adb_sync_dialog_confirm">Apply</string>

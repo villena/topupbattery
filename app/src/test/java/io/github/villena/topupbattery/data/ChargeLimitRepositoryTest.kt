@@ -8,11 +8,13 @@ import android.app.Application
 import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
+import android.os.BatteryManager
 import android.provider.Settings
 import androidx.test.core.app.ApplicationProvider
 import androidx.work.testing.WorkManagerTestInitHelper
 import io.github.villena.topupbattery.automation.BootCompletedReceiver
 import io.github.villena.topupbattery.automation.ChargeActionReceiver
+import io.github.villena.topupbattery.automation.PowerDisconnectedReceiver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,7 +26,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
 import org.robolectric.annotation.Implements
-import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -59,6 +60,18 @@ class ChargeLimitRepositoryTest {
             ChargeLimitRepository.SETTING_ADAPTIVE_CHARGING_ENABLED,
             adaptiveEnabled
         )
+    }
+
+    private fun setDeviceCharging(charging: Boolean) {
+        val batteryIntent = Intent(Intent.ACTION_BATTERY_CHANGED).apply {
+            putExtra(
+                BatteryManager.EXTRA_STATUS,
+                if (charging) BatteryManager.BATTERY_STATUS_CHARGING else BatteryManager.BATTERY_STATUS_DISCHARGING
+            )
+            putExtra(BatteryManager.EXTRA_PLUGGED, if (charging) BatteryManager.BATTERY_PLUGGED_AC else 0)
+        }
+        @Suppress("DEPRECATION")
+        app.sendStickyBroadcast(batteryIntent)
     }
 
     @Test
@@ -225,6 +238,64 @@ class ChargeLimitRepositoryTest {
         BootCompletedReceiver().onReceive(app, Intent(Intent.ACTION_BOOT_COMPLETED))
 
         assertFalse(repository.isOneTime100Active)
+        assertEquals(BatteryOptimizationState.LIMIT_80, repository.getBatteryOptimizationState())
+    }
+
+    @Test
+    fun handleDeadlineExpired_restoresImmediatelyWhenNotCharging() {
+        grantWriteSecureSettings()
+        setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
+        assertTrue(repository.startOneTime100Override())
+
+        setDeviceCharging(false)
+        app.getSharedPreferences("charge_limit_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putLong("override_deadline_millis", System.currentTimeMillis() - 1_000L)
+            .commit()
+
+        assertTrue(repository.handleDeadlineExpired())
+        assertFalse(repository.isOneTime100Active)
+        assertFalse(repository.isWaitingForUnplug)
+        assertEquals(BatteryOptimizationState.LIMIT_80, repository.getBatteryOptimizationState())
+    }
+
+    @Test
+    fun handleDeadlineExpired_waitsForUnplugWhenCharging() {
+        grantWriteSecureSettings()
+        setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
+        assertTrue(repository.startOneTime100Override())
+
+        setDeviceCharging(true)
+        app.getSharedPreferences("charge_limit_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putLong("override_deadline_millis", System.currentTimeMillis() - 1_000L)
+            .commit()
+
+        assertFalse(repository.handleDeadlineExpired())
+        assertTrue(repository.isOneTime100Active)
+        assertTrue(repository.isWaitingForUnplug)
+        assertEquals(BatteryOptimizationState.OFF, repository.getBatteryOptimizationState())
+    }
+
+    @Test
+    fun powerDisconnectedReceiver_restoresLimitWhenWaitingForUnplug() {
+        grantWriteSecureSettings()
+        setSystemBatteryState(chargeOptMode = 1, adaptiveEnabled = 0)
+        assertTrue(repository.startOneTime100Override())
+
+        setDeviceCharging(true)
+        app.getSharedPreferences("charge_limit_prefs", Context.MODE_PRIVATE)
+            .edit()
+            .putLong("override_deadline_millis", System.currentTimeMillis() - 1_000L)
+            .commit()
+        assertFalse(repository.handleDeadlineExpired())
+        assertTrue(repository.isWaitingForUnplug)
+
+        setDeviceCharging(false)
+        PowerDisconnectedReceiver().onReceive(app, Intent(Intent.ACTION_POWER_DISCONNECTED))
+
+        assertFalse(repository.isOneTime100Active)
+        assertFalse(repository.isWaitingForUnplug)
         assertEquals(BatteryOptimizationState.LIMIT_80, repository.getBatteryOptimizationState())
     }
 

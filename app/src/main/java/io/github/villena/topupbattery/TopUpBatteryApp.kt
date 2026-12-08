@@ -28,24 +28,34 @@ class TopUpBatteryApp : Application() {
 
             override fun onActivityPostCreated(activity: Activity, savedInstanceState: Bundle?) {
                 if (activity is OssLicensesMenuActivity || activity is OssLicensesActivity) {
-                    val target =
-                        activity.findViewById<View>(androidx.appcompat.R.id.decor_content_parent)
-                            ?: activity.findViewById(android.R.id.content)
-                            ?: return
-                    ViewCompat.setOnApplyWindowInsetsListener(target) { view, insets ->
-                        val bars = insets.getInsets(
+                    val content = activity.findViewById<View>(android.R.id.content) ?: return
+                    val actionBarContainer =
+                        activity.findViewById<View>(androidx.appcompat.R.id.action_bar_container)
+
+                    var lastBars = androidx.core.graphics.Insets.NONE
+                    fun updateContentPadding() {
+                        val minTop = actionBarContainer?.bottom?.takeIf { it > 0 } ?: lastBars.top
+                        val neededTop = (minTop - content.top).coerceAtLeast(0)
+                        content.updatePadding(
+                            left = lastBars.left,
+                            top = neededTop,
+                            right = lastBars.right,
+                            bottom = lastBars.bottom
+                        )
+                    }
+
+                    ViewCompat.setOnApplyWindowInsetsListener(content) { _, insets ->
+                        lastBars = insets.getInsets(
                             WindowInsetsCompat.Type.systemBars() or
                                 WindowInsetsCompat.Type.displayCutout()
                         )
-                        view.updatePadding(
-                            left = bars.left,
-                            top = bars.top,
-                            right = bars.right,
-                            bottom = bars.bottom
-                        )
-                        WindowInsetsCompat.CONSUMED
+                        updateContentPadding()
+                        insets
                     }
-                    ViewCompat.requestApplyInsets(target)
+                    actionBarContainer?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                        updateContentPadding()
+                    }
+                    ViewCompat.requestApplyInsets(content)
                 }
             }
 
@@ -61,10 +71,31 @@ class TopUpBatteryApp : Application() {
     companion object {
         private const val PREFS_NAME = "charge_limit_prefs"
         private const val KEY_THEME_MODE = "app_theme_mode"
-        var pendingTransitionBitmap: Bitmap? = null
+        private const val TRANSITION_BITMAP_TIMEOUT_MS = 2000L
+
+        private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        private var pendingTransitionBitmap: Bitmap? = null
+        private val clearTransitionBitmapRunnable = Runnable {
+            pendingTransitionBitmap?.recycle()
+            pendingTransitionBitmap = null
+        }
+
+        fun setPendingTransitionBitmap(bitmap: Bitmap) {
+            mainHandler.removeCallbacks(clearTransitionBitmapRunnable)
+            pendingTransitionBitmap?.recycle()
+            pendingTransitionBitmap = bitmap
+            mainHandler.postDelayed(clearTransitionBitmapRunnable, TRANSITION_BITMAP_TIMEOUT_MS)
+        }
+
+        fun consumeTransitionBitmap(): Bitmap? {
+            mainHandler.removeCallbacks(clearTransitionBitmapRunnable)
+            val bitmap = pendingTransitionBitmap
+            pendingTransitionBitmap = null
+            return bitmap
+        }
 
         fun applySavedTheme(context: Context) {
-            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val prefs = context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             val mode = when (prefs.getString(KEY_THEME_MODE, null)) {
                 "light" -> AppCompatDelegate.MODE_NIGHT_NO
                 "dark" -> AppCompatDelegate.MODE_NIGHT_YES
@@ -79,7 +110,7 @@ class TopUpBatteryApp : Application() {
 
         fun toggleTheme(context: Context) {
             val next = if (isNightModeActive(context)) "light" else "dark"
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
+            context.getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit {
                 putString(KEY_THEME_MODE, next)
             }
             applySavedTheme(context)

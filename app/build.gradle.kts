@@ -12,10 +12,10 @@ val keystoreProps = Properties().apply {
         keystorePropsFile.inputStream().use { load(it) }
     }
 }
-val releaseStorePath = keystoreProps.getProperty("storeFile") ?: System.getenv("KEYSTORE_PATH")
-val releaseStorePassword = keystoreProps.getProperty("storePassword") ?: System.getenv("KEYSTORE_PASSWORD")
-val releaseKeyAlias = keystoreProps.getProperty("keyAlias") ?: System.getenv("KEY_ALIAS")
-val releaseKeyPassword = keystoreProps.getProperty("keyPassword") ?: System.getenv("KEY_PASSWORD")
+val releaseStorePath: String? = keystoreProps.getProperty("storeFile") ?: System.getenv("KEYSTORE_PATH")
+val releaseStorePassword: String? = keystoreProps.getProperty("storePassword") ?: System.getenv("KEYSTORE_PASSWORD")
+val releaseKeyAlias: String? = keystoreProps.getProperty("keyAlias") ?: System.getenv("KEY_ALIAS")
+val releaseKeyPassword: String? = keystoreProps.getProperty("keyPassword") ?: System.getenv("KEY_PASSWORD")
 val hasReleaseSigning = !releaseStorePath.isNullOrBlank() &&
     !releaseStorePassword.isNullOrBlank() &&
     !releaseKeyAlias.isNullOrBlank() &&
@@ -46,8 +46,13 @@ android {
         }
     }
 
+    val isCiBuild = System.getenv("CI")?.toBoolean() == true
+
     buildTypes {
         release {
+            if (!isCiBuild) {
+                versionNameSuffix = "-dev"
+            }
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -85,11 +90,11 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.work.runtime.ktx)
 
-    // Shizuku para conceder WRITE_SECURE_SETTINGS sin PC
+    // Shizuku for granting WRITE_SECURE_SETTINGS without a PC
     implementation(libs.shizuku.api)
     implementation(libs.shizuku.provider)
 
-    // Licencias de código abierto generadas automáticamente
+    // Automatically generated open-source licenses
     implementation(libs.play.services.oss.licenses)
 
     testImplementation(libs.junit)

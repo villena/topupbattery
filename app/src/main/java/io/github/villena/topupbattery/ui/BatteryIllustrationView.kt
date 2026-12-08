@@ -3,6 +3,8 @@
 
 package io.github.villena.topupbattery.ui
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
@@ -13,6 +15,7 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.withClip
 import com.google.android.material.color.MaterialColors
 import io.github.villena.topupbattery.R
 import kotlin.math.PI
@@ -68,10 +71,35 @@ class BatteryIllustrationView @JvmOverloads constructor(
     private val wavePath = Path()
     private val checkPath = Path()
     private val batteryBounds = RectF()
+    private val terminalRect = RectF()
+    private val bodyRect = RectF()
+    private val terminalRadii = FloatArray(8)
     private var splitY = 0f
 
     private var state: State = State.DISABLED
+    private var adaptiveTopUp: Boolean = false
     private var animFraction = 0f
+    private var wavePhase = 0f
+    private var currentBaseProgress = 0f
+    private var currentTopUpProgress = 0f
+    private var currentCheckProgress = 0f
+
+    private var transitionAnimator: ValueAnimator? = null
+    private var isTransitioningTo80 = false
+    private var transitionBase = 1f
+    private var transitionTopUp = 0f
+    private var transitionCheck = 0f
+
+    private val waveAnimator = ValueAnimator.ofFloat(0f, 2f * PI.toFloat()).apply {
+        duration = 1600L
+        repeatCount = ValueAnimator.INFINITE
+        repeatMode = ValueAnimator.RESTART
+        interpolator = LinearInterpolator()
+        addUpdateListener { anim ->
+            wavePhase = anim.animatedValue as Float
+            invalidate()
+        }
+    }
 
     private val animator = ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 3200L
@@ -84,15 +112,128 @@ class BatteryIllustrationView @JvmOverloads constructor(
         }
     }
 
-    fun setState(newState: State) {
-        if (state == newState) return
-        state = newState
-        if (newState == State.ONE_TIME_100) {
+    fun setAdaptiveTopUp(adaptive: Boolean) {
+        if (adaptiveTopUp == adaptive) return
+        adaptiveTopUp = adaptive
+        if (state == State.ONE_TIME_100) {
             animator.cancel()
             animFraction = 0f
+            updateAnimationState()
+            invalidate()
         }
-        updateAnimationState()
+    }
+
+    fun setState(newState: State) {
+        if (state == newState) return
+        val previousState = state
+
+        val fromBase: Float
+        val fromTopUp: Float
+        val fromCheck: Float
+        when {
+            isTransitioningTo80 -> {
+                fromBase = transitionBase
+                fromTopUp = transitionTopUp
+                fromCheck = transitionCheck
+            }
+            previousState == State.ONE_TIME_100 -> {
+                computeOneTimeValues()
+                fromBase = currentBaseProgress
+                fromTopUp = currentTopUpProgress
+                fromCheck = currentCheckProgress
+            }
+            previousState == State.LIMIT_80 -> {
+                fromBase = 1f
+                fromTopUp = 0f
+                fromCheck = 0f
+            }
+            else -> {
+                fromBase = 0f
+                fromTopUp = 0f
+                fromCheck = 0f
+            }
+        }
+
+        cancelTransitionTo80()
+        state = newState
+
+        if (newState == State.ONE_TIME_100) {
+            val totalMs = oneTimeTotalDurationMs()
+            val pauseOffset = if (adaptiveTopUp) PAUSE_AT_80_MS else 0f
+            val startFraction = when {
+                previousState == State.LIMIT_80 && fromBase >= 0.995f ->
+                    (FILL_BASE_MS + pauseOffset) / totalMs
+                previousState == State.LIMIT_80 ->
+                    (fromBase.coerceIn(0f, 1f) * FILL_BASE_MS) / totalMs
+                else -> 0f
+            }
+            animator.cancel()
+            animFraction = startFraction
+            updateAnimationState(startFraction)
+        } else if (newState == State.LIMIT_80 && previousState == State.ONE_TIME_100 &&
+            ValueAnimator.areAnimatorsEnabled()
+        ) {
+            startTransitionTo80(fromBase, fromTopUp, fromCheck)
+            updateAnimationState()
+        } else {
+            updateAnimationState()
+        }
         invalidate()
+    }
+
+    private fun cancelTransitionTo80() {
+        transitionAnimator?.cancel()
+        transitionAnimator = null
+        isTransitioningTo80 = false
+    }
+
+    private fun startTransitionTo80(fromBase: Float, fromTopUp: Float, fromCheck: Float) {
+        val startBase = fromBase.coerceIn(0f, 1f)
+        val startTopUp = fromTopUp.coerceIn(0f, 1f)
+        val startCheck = fromCheck.coerceIn(0f, 1f)
+
+        if (startTopUp <= 0.005f && startBase >= 0.995f) {
+            return
+        }
+
+        isTransitioningTo80 = true
+        transitionBase = if (startTopUp > 0.005f) 1f else startBase
+        transitionTopUp = startTopUp
+        transitionCheck = startCheck
+
+        val durationMs = if (startTopUp > 0.005f) {
+            (startTopUp * 260f).toLong().coerceIn(140L, 280L)
+        } else {
+            ((1f - startBase) * 450f).toLong().coerceIn(140L, 450L)
+        }
+
+        transitionAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = durationMs
+            interpolator = LinearInterpolator()
+            addUpdateListener { anim ->
+                val p = easeInOut(anim.animatedValue as Float)
+                if (startTopUp > 0.005f) {
+                    transitionBase = 1f
+                    transitionTopUp = startTopUp * (1f - p)
+                    transitionCheck = (startCheck * (1f - p * 3f)).coerceIn(0f, 1f)
+                } else {
+                    transitionBase = startBase + (1f - startBase) * p
+                    transitionTopUp = 0f
+                    transitionCheck = 0f
+                }
+                invalidate()
+            }
+            addListener(object : AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    if (transitionAnimator === animation) {
+                        isTransitioningTo80 = false
+                        transitionAnimator = null
+                        invalidate()
+                    }
+                }
+            })
+            start()
+        }
     }
 
     override fun onAttachedToWindow() {
@@ -101,8 +242,20 @@ class BatteryIllustrationView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        cancelTransitionTo80()
+        waveAnimator.cancel()
         animator.cancel()
         super.onDetachedFromWindow()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        updateAnimationState()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        updateAnimationState()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -129,31 +282,21 @@ class BatteryIllustrationView @JvmOverloads constructor(
         splitY = top + SPLIT_Y_RATIO * drawnH
 
         // Top terminal (x: 8..24, y: 0..6, rounded top corners)
-        val terminalRect = RectF(
+        terminalRect.set(
             left + 8f * scale,
             top,
             left + 24f * scale,
             top + 6f * scale
         )
         val terminalRadius = 2f * scale
-        batteryPath.addRoundRect(
-            terminalRect,
-            floatArrayOf(
-                terminalRadius, terminalRadius,
-                terminalRadius, terminalRadius,
-                0f, 0f,
-                0f, 0f
-            ),
-            Path.Direction.CW
-        )
+        terminalRadii[0] = terminalRadius
+        terminalRadii[1] = terminalRadius
+        terminalRadii[2] = terminalRadius
+        terminalRadii[3] = terminalRadius
+        batteryPath.addRoundRect(terminalRect, terminalRadii, Path.Direction.CW)
 
         // Main body (x: 0..32, y: 5..56, radius 6)
-        val bodyRect = RectF(
-            left,
-            top + 5f * scale,
-            right,
-            bottom
-        )
+        bodyRect.set(left, top + 5f * scale, right, bottom)
         val bodyRadius = 6f * scale
         batteryPath.addRoundRect(bodyRect, bodyRadius, bodyRadius, Path.Direction.CW)
 
@@ -164,17 +307,26 @@ class BatteryIllustrationView @JvmOverloads constructor(
         super.onDraw(canvas)
         if (batteryBounds.isEmpty) return
 
-        canvas.save()
-        canvas.clipPath(batteryPath)
-
-        // Empty / disabled base
-        canvas.drawRect(batteryBounds, emptyPaint)
+        canvas.withClip(batteryPath) {
+            // Empty / disabled base
+            drawRect(batteryBounds, emptyPaint)
 
         val waveAmplitude = (batteryBounds.width() * 0.045f).coerceAtLeast(2.5f)
-        val wavePhase = animFraction * (4f * PI.toFloat())
 
-        if (state == State.ONE_TIME_100) {
-            val (topUpProgress, checkProgress) = computeOneTimeValues()
+        if (state == State.ONE_TIME_100 || isTransitioningTo80) {
+            val baseProgress: Float
+            val topUpProgress: Float
+            val checkProgress: Float
+            if (isTransitioningTo80) {
+                baseProgress = transitionBase
+                topUpProgress = transitionTopUp
+                checkProgress = transitionCheck
+            } else {
+                computeOneTimeValues()
+                baseProgress = currentBaseProgress
+                topUpProgress = currentTopUpProgress
+                checkProgress = currentCheckProgress
+            }
 
             if (topUpProgress > 0f) {
                 val animatedTop = splitY - (splitY - batteryBounds.top) * topUpProgress
@@ -197,14 +349,16 @@ class BatteryIllustrationView @JvmOverloads constructor(
                 }
             }
 
-            // Main 80% block with wavy top edge above the green top-off start
-            buildHorizontalWaveFillPath(
-                topY = splitY,
-                bottomY = batteryBounds.bottom,
-                amplitude = waveAmplitude,
-                phase = wavePhase
-            )
-            canvas.drawPath(wavePath, fill80Paint)
+            if (baseProgress > 0f) {
+                val baseTop = batteryBounds.bottom - (batteryBounds.bottom - splitY) * baseProgress
+                buildHorizontalWaveFillPath(
+                    topY = baseTop,
+                    bottomY = batteryBounds.bottom,
+                    amplitude = waveAmplitude,
+                    phase = wavePhase
+                )
+                canvas.drawPath(wavePath, fill80Paint)
+            }
 
             if (checkProgress > 0f) {
                 drawCheckmark(canvas, checkProgress)
@@ -218,26 +372,51 @@ class BatteryIllustrationView @JvmOverloads constructor(
             )
             canvas.drawPath(wavePath, fill80Paint)
         }
-
-        canvas.restore()
+        }
     }
 
-    private fun computeOneTimeValues(): Pair<Float, Float> {
-        val t = animFraction
+    private fun computeOneTimeValues() {
         if (!ValueAnimator.areAnimatorsEnabled()) {
-            return 1f to 1f
+            currentBaseProgress = 1f
+            currentTopUpProgress = 1f
+            currentCheckProgress = 1f
+            return
         }
-        val topUp = when {
-            t < 0.52f -> easeInOut(t / 0.52f)
-            t < 0.90f -> 1f
-            else -> 1f - (t - 0.90f) / 0.10f
+        val fillBaseMs = FILL_BASE_MS
+        val pauseAt80Ms = if (adaptiveTopUp) PAUSE_AT_80_MS else 0f
+        val fillTopUpMs = FILL_TOP_UP_MS
+        val holdFullMs = HOLD_FULL_MS
+        val drainTopUpMs = DRAIN_TOP_UP_MS
+        val drainBaseMs = DRAIN_BASE_MS
+        val totalMs = fillBaseMs + pauseAt80Ms + fillTopUpMs + holdFullMs + drainTopUpMs + drainBaseMs
+
+        val elapsed = animFraction * totalMs
+
+        val tTopUpStart = fillBaseMs + pauseAt80Ms
+        val tFullStart = tTopUpStart + fillTopUpMs
+        val tDrainTopUpStart = tFullStart + holdFullMs
+        val tDrainBaseStart = tDrainTopUpStart + drainTopUpMs
+
+        currentBaseProgress = when {
+            elapsed < fillBaseMs -> (elapsed / fillBaseMs).coerceIn(0f, 1f)
+            elapsed < tDrainBaseStart -> 1f
+            else -> (1f - (elapsed - tDrainBaseStart) / drainBaseMs).coerceIn(0f, 1f)
         }
-        val check = when {
-            t in 0.54f..0.64f -> easeInOut((t - 0.54f) / 0.10f)
-            t in 0.64f..0.88f -> 1f
+
+        currentTopUpProgress = when {
+            elapsed < tTopUpStart -> 0f
+            elapsed < tFullStart -> ((elapsed - tTopUpStart) / fillTopUpMs).coerceIn(0f, 1f)
+            elapsed < tDrainTopUpStart -> 1f
+            elapsed < tDrainBaseStart -> (1f - (elapsed - tDrainTopUpStart) / drainTopUpMs).coerceIn(0f, 1f)
             else -> 0f
         }
-        return topUp to check
+
+        val checkDrawEnd = tFullStart + CHECK_DRAW_MS
+        currentCheckProgress = when {
+            elapsed in tFullStart..checkDrawEnd -> easeInOut((elapsed - tFullStart) / CHECK_DRAW_MS)
+            elapsed in checkDrawEnd..tDrainTopUpStart -> 1f
+            else -> 0f
+        }
     }
 
     private fun buildHorizontalWaveFillPath(
@@ -269,48 +448,51 @@ class BatteryIllustrationView @JvmOverloads constructor(
         val centerY = (splitY + batteryBounds.bottom) / 2f
         val size = batteryBounds.width() * 0.34f
 
-        val startX = centerX - size * 0.55f
-        val startY = centerY + size * 0.05f
-        val midX = centerX - size * 0.12f
-        val midY = centerY + size * 0.48f
-        val endX = centerX + size * 0.65f
-        val endY = centerY - size * 0.42f
-
-        checkPath.reset()
-        checkPath.moveTo(startX, startY)
-        if (progress <= 0.4f) {
-            val seg = progress / 0.4f
-            checkPath.lineTo(
-                startX + (midX - startX) * seg,
-                startY + (midY - startY) * seg
-            )
-        } else {
-            val seg = (progress - 0.4f) / 0.6f
-            checkPath.lineTo(midX, midY)
-            checkPath.lineTo(
-                midX + (endX - midX) * seg,
-                midY + (endY - midY) * seg
-            )
-        }
+        BatteryCanvasUtils.populateCheckmarkPath(checkPath, centerX, centerY, size, progress)
         canvas.drawPath(checkPath, checkPaint)
     }
 
-    private fun easeInOut(x: Float): Float {
-        val c = x.coerceIn(0f, 1f)
-        return c * c * (3f - 2f * c)
+    private fun easeInOut(x: Float): Float = BatteryCanvasUtils.easeInOut(x)
+
+    private fun oneTimeTotalDurationMs(): Float {
+        val pause = if (adaptiveTopUp) PAUSE_AT_80_MS else 0f
+        return FILL_BASE_MS + pause + FILL_TOP_UP_MS + HOLD_FULL_MS + DRAIN_TOP_UP_MS + DRAIN_BASE_MS
     }
 
-    private fun updateAnimationState() {
-        val shouldAnimate = (state == State.LIMIT_80 || state == State.ONE_TIME_100) && isAttachedToWindow
-        if (shouldAnimate) {
+    private fun updateAnimationState(startFraction: Float = 0f) {
+        val isVisible = isAttachedToWindow && isShown && windowVisibility == VISIBLE
+        val shouldAnimateWave = (state == State.LIMIT_80 || state == State.ONE_TIME_100) && isVisible
+        val shouldAnimateLevel = state == State.ONE_TIME_100 && isVisible
+
+        if (shouldAnimateWave) {
             if (ValueAnimator.areAnimatorsEnabled()) {
-                if (!animator.isStarted) {
-                    animator.start()
+                if (!waveAnimator.isStarted) {
+                    waveAnimator.start()
                 }
             } else {
                 invalidate()
             }
         } else {
+            waveAnimator.cancel()
+            wavePhase = 0f
+        }
+
+        if (shouldAnimateLevel) {
+            animator.duration = oneTimeTotalDurationMs().toLong()
+            if (ValueAnimator.areAnimatorsEnabled()) {
+                if (!animator.isStarted) {
+                    animator.start()
+                    if (startFraction > 0f) {
+                        animator.setCurrentFraction(startFraction)
+                    }
+                }
+            } else {
+                invalidate()
+            }
+        } else {
+            if (state != State.LIMIT_80) {
+                cancelTransitionTo80()
+            }
             animator.cancel()
             animFraction = 0f
         }
@@ -318,6 +500,13 @@ class BatteryIllustrationView @JvmOverloads constructor(
 
     companion object {
         private const val DESIGN_WIDTH = 32f
+        private const val FILL_BASE_MS = 1100f
+        private const val PAUSE_AT_80_MS = 600f
+        private const val FILL_TOP_UP_MS = 450f
+        private const val HOLD_FULL_MS = 850f
+        private const val CHECK_DRAW_MS = 260f
+        private const val DRAIN_TOP_UP_MS = 180f
+        private const val DRAIN_BASE_MS = 340f
         private const val DESIGN_HEIGHT = 56f
         private const val SPLIT_Y_RATIO = 20f / 56f
     }

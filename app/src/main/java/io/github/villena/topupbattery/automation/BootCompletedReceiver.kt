@@ -20,11 +20,11 @@ class BootCompletedReceiver : BroadcastReceiver() {
             return
         }
         val appContext = context.applicationContext
-        val repository = ChargeLimitRepository(appContext)
+        val repository = ChargeLimitRepository.getInstance(appContext)
         repository.checkAndHandleExternalChange()
         if (repository.isOneTime100Active) {
             if (repository.isDeadlineExpired()) {
-                repository.cancelOneTime100Override(showToastFeedback = false)
+                repository.handleDeadlineExpired()
             } else {
                 SettingsChangeJobService.schedule(appContext)
                 repository.ensureOverrideNotificationVisible()

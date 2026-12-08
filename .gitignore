@@ -33,3 +33,14 @@ keystore.properties
 
 # macOS
 .DS_Store
+
+# Patch files
+*.patch
+*.diff
+
+# Screenshots
+screenshots/*
+
+# Inspections
+inspections-results/*
+

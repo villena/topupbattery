@@ -4,37 +4,25 @@
 package io.github.villena.topupbattery.ui
 
 import android.Manifest
-import android.animation.ArgbEvaluator
-import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.app.StatusBarManager
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.ColorStateList
+import android.content.IntentFilter
+import android.content.res.Configuration
 import android.database.ContentObserver
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.RectF
-import android.graphics.Typeface
 import android.graphics.drawable.Icon
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings
 import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.TextPaint
 import android.text.method.LinkMovementMethod
-import android.text.style.ClickableSpan
-import android.text.style.ImageSpan
-import android.text.style.ReplacementSpan
-import android.text.style.TypefaceSpan
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -45,10 +33,13 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.transition.AutoTransition
 import androidx.transition.TransitionManager
@@ -63,19 +54,16 @@ import io.github.villena.topupbattery.data.ChargeLimitRepository
 import io.github.villena.topupbattery.databinding.ActivityMainBinding
 import io.github.villena.topupbattery.databinding.DialogAdbSyncBinding
 import io.github.villena.topupbattery.notification.NotificationHelper
-import io.github.villena.topupbattery.shizuku.ShizukuPermissionHelper
 import io.github.villena.topupbattery.tile.ChargeLimitTileService
-import rikka.shizuku.Shizuku
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var repository: ChargeLimitRepository
+    private lateinit var shizukuController: ShizukuSetupController
     private var initialSyncDialog: AlertDialog? = null
     private var isAnimatingTopUpToggle = false
-    private var currentButtonBgColor: Int? = null
-    private var currentButtonFgColor: Int? = null
-    private var buttonColorAnimator: ValueAnimator? = null
+    private val buttonColorAnimator = PrimaryButtonColorAnimator()
 
     private val adbCommand: String by lazy {
         "adb shell pm grant $packageName ${Manifest.permission.WRITE_SECURE_SETTINGS}"
@@ -85,17 +73,6 @@ class MainActivity : AppCompatActivity() {
         override fun onChange(selfChange: Boolean) {
             repository.checkAndHandleExternalChange()
             refreshUi()
-        }
-    }
-
-    private val permissionPollHandler = Handler(Looper.getMainLooper())
-    private val permissionPollRunnable = object : Runnable {
-        override fun run() {
-            if (repository.hasWriteSecureSettings()) {
-                refreshUi()
-            } else {
-                permissionPollHandler.postDelayed(this, PERMISSION_POLL_INTERVAL_MS)
-            }
         }
     }
 
@@ -110,27 +87,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        runOnUiThread { updateShizukuUi() }
-    }
-
-    private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        runOnUiThread { updateShizukuUi() }
-    }
-
-    private val shizukuPermissionListener =
-        Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
-            runOnUiThread {
-                if (requestCode == SHIZUKU_PERMISSION_REQUEST_CODE &&
-                    grantResult == PackageManager.PERMISSION_GRANTED
-                ) {
-                    grantPermissionViaShizuku()
-                } else {
-                    updateShizukuUi()
-                }
-            }
-        }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         DynamicColors.applyToActivityIfAvailable(this)
         enableEdgeToEdge()
@@ -142,12 +98,23 @@ class MainActivity : AppCompatActivity() {
         applySystemBarInsets()
         playPendingThemeTransition()
 
-        repository = ChargeLimitRepository(applicationContext)
+        repository = ChargeLimitRepository.getInstance(applicationContext)
+        shizukuController = ShizukuSetupController(
+            activity = this,
+            repository = repository,
+            onShizukuUiChanged = {
+                shizukuController.updateUi(binding.tvShizukuStatus, binding.btnGrantShizuku)
+            },
+            onPermissionGranted = { refreshUi() },
+            onGrantButtonEnabledChanged = { enabled ->
+                binding.btnGrantShizuku.isEnabled = enabled
+            }
+        )
         NotificationHelper.ensureChannels(this)
 
         setupThemeToggle()
         setupListeners()
-        registerShizukuListeners()
+        shizukuController.registerListeners()
     }
 
     private fun setupThemeToggle() {
@@ -167,14 +134,13 @@ class MainActivity : AppCompatActivity() {
     private fun captureThemeTransitionSnapshot() {
         val decor = window.decorView
         if (decor.width <= 0 || decor.height <= 0) return
-        val bitmap = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(decor.width, decor.height)
         decor.draw(Canvas(bitmap))
-        TopUpBatteryApp.pendingTransitionBitmap = bitmap
+        TopUpBatteryApp.setPendingTransitionBitmap(bitmap)
     }
 
     private fun playPendingThemeTransition() {
-        val bitmap = TopUpBatteryApp.pendingTransitionBitmap ?: return
-        TopUpBatteryApp.pendingTransitionBitmap = null
+        val bitmap = TopUpBatteryApp.consumeTransitionBitmap() ?: return
         val decor = window.decorView as? ViewGroup ?: run {
             bitmap.recycle()
             return
@@ -203,22 +169,32 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         repository.checkAndHandleExternalChange()
+        repository.handleDeadlineExpired()
         repository.ensureOverrideNotificationVisible()
         registerSettingsObserver()
+        registerPowerReceiver()
         refreshUi()
-        if (!repository.hasWriteSecureSettings()) {
-            startPermissionPolling()
+        if (!repository.hasWriteSecureSettings() && repository.hasAcceptedWelcome) {
+            shizukuController.startPermissionPolling()
         }
     }
 
     override fun onPause() {
-        stopPermissionPolling()
+        shizukuController.stopPermissionPolling()
         unregisterSettingsObserver()
+        unregisterPowerReceiver()
         super.onPause()
     }
 
     override fun onDestroy() {
-        unregisterShizukuListeners()
+        buttonColorAnimator.cancel()
+        binding.btnPrimaryAction.animate().cancel()
+        binding.tvChargingOptMode.animate().cancel()
+        binding.tvStatusTitle.animate().cancel()
+        binding.tvStatusDescription.animate().cancel()
+        initialSyncDialog?.dismiss()
+        initialSyncDialog = null
+        shizukuController.unregisterListeners()
         super.onDestroy()
     }
 
@@ -235,6 +211,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupListeners() {
         binding.tvAdbCommand.text = adbCommand
 
@@ -273,20 +250,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnGrantShizuku.setOnClickListener {
-            when {
-                !ShizukuPermissionHelper.isShizukuInstalled(this) -> {
-                    openShizukuInPlayStore()
-                }
-                !ShizukuPermissionHelper.isShizukuRunning() -> {
-                    openShizukuApp()
-                }
-                !ShizukuPermissionHelper.hasShizukuPermission() -> {
-                    Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
-                }
-                else -> {
-                    grantPermissionViaShizuku()
-                }
-            }
+            shizukuController.handleGrantAction()
         }
 
         binding.btnCopyAdb.setOnClickListener {
@@ -297,6 +261,9 @@ class MainActivity : AppCompatActivity() {
         binding.btnAcceptWelcome.setOnClickListener {
             repository.hasAcceptedWelcome = true
             refreshUi()
+            if (!repository.hasWriteSecureSettings()) {
+                shizukuController.startPermissionPolling()
+            }
         }
 
         binding.cardChargingOptimization.setOnClickListener {
@@ -315,8 +282,7 @@ class MainActivity : AppCompatActivity() {
         )
         val builder = SpannableStringBuilder(getString(R.string.main_sync_notice))
         builder.append(" ")
-        appendInlineLink(
-            builder,
+        builder.appendInlineLink(
             getString(R.string.main_sync_notice_why),
             linkColor
         ) {
@@ -326,12 +292,7 @@ class MainActivity : AppCompatActivity() {
                     AutoTransition().setDuration(200L)
                 )
             }
-            binding.tvMainSyncNoticeDetail.visibility =
-                if (binding.tvMainSyncNoticeDetail.visibility == View.VISIBLE) {
-                    View.GONE
-                } else {
-                    View.VISIBLE
-                }
+            binding.tvMainSyncNoticeDetail.isVisible = !binding.tvMainSyncNoticeDetail.isVisible
         }
         binding.tvMainSyncNotice.text = builder
         binding.tvMainSyncNotice.movementMethod = LinkMovementMethod.getInstance()
@@ -349,97 +310,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupWelcomePermissionsCodeStyle() {
-        val text = getString(R.string.welcome_permissions_body)
-        val token = "WRITE_SECURE_SETTINGS"
-        val start = text.indexOf(token)
-        if (start < 0) return
-
-        val bgColor = MaterialColors.getColor(
-            binding.tvWelcomePermissionsBody,
-            com.google.android.material.R.attr.colorSurfaceContainerHighest
+        binding.tvWelcomePermissionsBody.setTextWithInlineCode(
+            text = getString(R.string.welcome_permissions_body),
+            token = "WRITE_SECURE_SETTINGS"
         )
-        val fgColor = MaterialColors.getColor(
-            binding.tvWelcomePermissionsBody,
-            com.google.android.material.R.attr.colorOnSurface
-        )
-        val codeTypeface = ResourcesCompat.getFont(this, R.font.google_sans_code)
-            ?: Typeface.MONOSPACE
-        val density = resources.displayMetrics.density
-
-        val spannable = SpannableStringBuilder(text)
-        spannable.setSpan(
-            InlineCodeSpan(
-                bgColor = bgColor,
-                fgColor = fgColor,
-                codeTypeface = codeTypeface,
-                horizontalPaddingPx = 5f * density,
-                verticalPaddingPx = 1.5f * density,
-                cornerRadiusPx = 6f * density
-            ),
-            start,
-            start + token.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-        )
-        binding.tvWelcomePermissionsBody.text = spannable
-    }
-
-    private class InlineCodeSpan(
-        private val bgColor: Int,
-        private val fgColor: Int,
-        private val codeTypeface: Typeface,
-        private val horizontalPaddingPx: Float,
-        private val verticalPaddingPx: Float,
-        private val cornerRadiusPx: Float
-    ) : ReplacementSpan() {
-
-        private fun configureCodePaint(paint: Paint) {
-            paint.typeface = codeTypeface
-            paint.textSize *= 0.84f
-        }
-
-        override fun getSize(
-            paint: Paint,
-            text: CharSequence,
-            start: Int,
-            end: Int,
-            fm: Paint.FontMetricsInt?
-        ): Int {
-            val codePaint = Paint(paint)
-            configureCodePaint(codePaint)
-            return kotlin.math.ceil(
-                codePaint.measureText(text, start, end) + horizontalPaddingPx * 2f
-            ).toInt()
-        }
-
-        override fun draw(
-            canvas: Canvas,
-            text: CharSequence,
-            start: Int,
-            end: Int,
-            x: Float,
-            top: Int,
-            y: Int,
-            bottom: Int,
-            paint: Paint
-        ) {
-            val codePaint = Paint(paint)
-            configureCodePaint(codePaint)
-            val fm = codePaint.fontMetrics
-            val textWidth = codePaint.measureText(text, start, end)
-            val rect = RectF(
-                x,
-                y + fm.ascent - verticalPaddingPx,
-                x + textWidth + horizontalPaddingPx * 2f,
-                y + fm.descent + verticalPaddingPx
-            )
-            val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = bgColor
-            }
-            canvas.drawRoundRect(rect, cornerRadiusPx, cornerRadiusPx, bgPaint)
-
-            codePaint.color = fgColor
-            canvas.drawText(text, start, end, x + horizontalPaddingPx, y.toFloat(), codePaint)
-        }
     }
 
     private fun refreshUi() {
@@ -448,7 +322,7 @@ class MainActivity : AppCompatActivity() {
 
         val hasPermission = repository.syncPermissionState()
         if (hasPermission) {
-            stopPermissionPolling()
+            shizukuController.stopPermissionPolling()
         }
         val showWelcome = !hasPermission && !repository.hasAcceptedWelcome
         val headerActionsEnabled = !showWelcome
@@ -468,13 +342,17 @@ class MainActivity : AppCompatActivity() {
         if (!hasPermission) {
             binding.batteryIllustration.setState(BatteryIllustrationView.State.DISABLED)
             if (!showWelcome) {
-                updateShizukuUi()
+                shizukuController.updateUi(binding.tvShizukuStatus, binding.btnGrantShizuku)
             }
             return
         }
 
         if (repository.needsInitialStateSync()) {
             showInitialStateSyncDialog()
+        }
+
+        if (repository.isOneTime100Active && repository.isDeadlineExpired()) {
+            repository.handleDeadlineExpired()
         }
 
         val currentMode = repository.getBatteryOptimizationState()
@@ -487,11 +365,15 @@ class MainActivity : AppCompatActivity() {
                         R.string.charging_opt_topup_label
                     }
                 )
-                getString(
-                    R.string.charging_opt_mode_hours,
-                    baseModeLabel,
-                    NotificationHelper.formatRemainingHours(repository.overrideDeadlineMillis)
-                )
+                if (repository.isWaitingForUnplug) {
+                    getString(R.string.charging_opt_mode_waiting_unplug, baseModeLabel)
+                } else {
+                    getString(
+                        R.string.charging_opt_mode_hours,
+                        baseModeLabel,
+                        NotificationHelper.formatRemainingHours(repository.overrideDeadlineMillis)
+                    )
+                }
             }
             currentMode == BatteryOptimizationState.LIMIT_80 ->
                 getString(R.string.charging_opt_limit_80_title)
@@ -502,14 +384,20 @@ class MainActivity : AppCompatActivity() {
 
         when {
             repository.isOneTime100Active -> {
+                binding.batteryIllustration.setAdaptiveTopUp(repository.useAdaptiveDuringOverride)
                 binding.batteryIllustration.setState(BatteryIllustrationView.State.ONE_TIME_100)
-                val remaining = NotificationHelper.formatRemainingTime(
-                    this,
-                    repository.overrideDeadlineMillis
-                )
-                binding.tvStatusTitle.setText(R.string.status_title_one_time_100)
-                binding.tvStatusDescription.text =
-                    getString(R.string.status_desc_one_time_100, remaining)
+                if (repository.isWaitingForUnplug) {
+                    binding.tvStatusTitle.setText(R.string.status_title_waiting_unplug)
+                    binding.tvStatusDescription.setText(R.string.status_desc_waiting_unplug)
+                } else {
+                    val remaining = NotificationHelper.formatRemainingTime(
+                        this,
+                        repository.overrideDeadlineMillis
+                    )
+                    binding.tvStatusTitle.setText(R.string.status_title_one_time_100)
+                    binding.tvStatusDescription.text =
+                        getString(R.string.status_desc_one_time_100, remaining)
+                }
                 binding.btnPrimaryAction.setText(R.string.btn_cancel_100_24h)
                 binding.btnPrimaryAction.setIconResource(R.drawable.ic_stop)
                 applyPrimaryButtonColors(
@@ -574,60 +462,34 @@ class MainActivity : AppCompatActivity() {
         binding.tvChargingOptMode.animate().cancel()
         binding.tvStatusTitle.animate().cancel()
         binding.tvStatusDescription.animate().cancel()
-        binding.tvChargingOptMode.animate().alpha(0f).setDuration(90L).start()
-        binding.tvStatusTitle.animate().alpha(0f).setDuration(90L).start()
-        binding.tvStatusDescription.animate()
-            .alpha(0f)
-            .setDuration(90L)
-            .withEndAction {
-                (binding.root.getChildAt(0) as? ViewGroup)?.let { container ->
-                    TransitionManager.beginDelayedTransition(
-                        container,
-                        AutoTransition().setDuration(200L)
-                    )
-                }
-                isAnimatingTopUpToggle = true
-                try {
-                    action()
-                } finally {
-                    isAnimatingTopUpToggle = false
-                }
-                binding.tvChargingOptMode.animate().alpha(1f).setDuration(150L).start()
-                binding.tvStatusTitle.animate().alpha(1f).setDuration(150L).start()
-                binding.tvStatusDescription.animate().alpha(1f).setDuration(150L).start()
-            }
-            .start()
+
+        binding.tvChargingOptMode.alpha = 0f
+        binding.tvStatusTitle.alpha = 0f
+        binding.tvStatusDescription.alpha = 0f
+
+        TransitionManager.beginDelayedTransition(
+            binding.cardMainStatus,
+            AutoTransition().setDuration(200L)
+        )
+        isAnimatingTopUpToggle = true
+        try {
+            action()
+        } finally {
+            isAnimatingTopUpToggle = false
+        }
+
+        binding.tvChargingOptMode.animate().alpha(1f).setDuration(160L).start()
+        binding.tvStatusTitle.animate().alpha(1f).setDuration(160L).start()
+        binding.tvStatusDescription.animate().alpha(1f).setDuration(160L).start()
     }
 
     private fun applyPrimaryButtonColors(bgColor: Int, fgColor: Int) {
-        val startBg = currentButtonBgColor
-        val startFg = currentButtonFgColor
-        buttonColorAnimator?.cancel()
-        if (isAnimatingTopUpToggle && startBg != null && startFg != null &&
-            (startBg != bgColor || startFg != fgColor)
-        ) {
-            val evaluator = ArgbEvaluator()
-            buttonColorAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-                duration = 220L
-                addUpdateListener { anim ->
-                    val fraction = anim.animatedFraction
-                    val curBg = evaluator.evaluate(fraction, startBg, bgColor) as Int
-                    val curFg = evaluator.evaluate(fraction, startFg, fgColor) as Int
-                    binding.btnPrimaryAction.backgroundTintList = ColorStateList.valueOf(curBg)
-                    val fgStateList = ColorStateList.valueOf(curFg)
-                    binding.btnPrimaryAction.setTextColor(fgStateList)
-                    binding.btnPrimaryAction.iconTint = fgStateList
-                }
-                start()
-            }
-        } else {
-            binding.btnPrimaryAction.backgroundTintList = ColorStateList.valueOf(bgColor)
-            val fgStateList = ColorStateList.valueOf(fgColor)
-            binding.btnPrimaryAction.setTextColor(fgStateList)
-            binding.btnPrimaryAction.iconTint = fgStateList
-        }
-        currentButtonBgColor = bgColor
-        currentButtonFgColor = fgColor
+        buttonColorAnimator.applyColors(
+            button = binding.btnPrimaryAction,
+            bgColor = bgColor,
+            fgColor = fgColor,
+            animate = isAnimatingTopUpToggle
+        )
     }
 
     private fun requestNotificationsIfNeeded() {
@@ -646,14 +508,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun getAppVersionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.0"
-    } catch (_: Exception) {
-        "1.0.0"
-    }
-
     private fun setupAboutCard() {
-        val versionName = getAppVersionName()
+        val versionName = DiagnosticsDialogHelper.getAppVersionName(this)
         val githubUrl = getString(R.string.url_github_repo)
         val websiteUrl = getString(R.string.url_website)
         val linkColor = MaterialColors.getColor(
@@ -667,24 +523,27 @@ class MainActivity : AppCompatActivity() {
 
         val linksBuilder = SpannableStringBuilder()
         val separator = "  ·  "
-        appendInlineLink(linksBuilder, getString(R.string.about_link_privacy), linkColor) {
+        linksBuilder.appendInlineLink(getString(R.string.about_link_privacy), linkColor) {
             openUrl(getString(R.string.url_privacy_policy))
         }
         linksBuilder.append(separator)
-        appendInlineLink(linksBuilder, getString(R.string.about_link_license), linkColor) {
+        linksBuilder.appendInlineLink(getString(R.string.about_link_license), linkColor) {
             openUrl(getString(R.string.url_app_license))
         }
         linksBuilder.append(separator)
-        appendInlineLink(linksBuilder, getString(R.string.about_link_third_party), linkColor) {
+        linksBuilder.appendInlineLink(getString(R.string.about_link_third_party), linkColor) {
             OssLicensesMenuActivity.setActivityTitle(getString(R.string.about_link_third_party))
             startActivity(Intent(this, OssLicensesMenuActivity::class.java))
         }
         linksBuilder.append(separator)
-        appendInlineLink(linksBuilder, getString(R.string.about_link_permissions_system), linkColor) {
-            showPermissionsAndSystemDialog()
+        linksBuilder.appendInlineLink(getString(R.string.about_link_permissions_system), linkColor) {
+            DiagnosticsDialogHelper.showPermissionsAndSystemDialog(
+                context = this,
+                repository = repository
+            )
         }
         linksBuilder.append(separator)
-        appendInlineLink(linksBuilder, getString(R.string.about_link_user_guide), linkColor) {
+        linksBuilder.appendInlineLink(getString(R.string.about_link_user_guide), linkColor) {
             openUrl(getString(R.string.url_user_guide))
         }
 
@@ -692,158 +551,36 @@ class MainActivity : AppCompatActivity() {
         binding.tvAboutLinks.movementMethod = LinkMovementMethod.getInstance()
         binding.tvAboutLinks.highlightColor = Color.TRANSPARENT
 
-        val devText = getString(R.string.about_developed_by)
-        val devName = "Victor Villena"
-        val devStart = devText.indexOf(devName)
-        if (devStart >= 0) {
-            val boldTypeface = Typeface.create(binding.tvDevelopedBy.typeface, 700, false)
-            binding.tvDevelopedBy.text = SpannableStringBuilder(devText).apply {
-                setSpan(
-                    TypefaceSpan(boldTypeface),
-                    devStart,
-                    devStart + devName.length,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-            }
-        }
-    }
-
-    private fun appendInlineLink(
-        builder: SpannableStringBuilder,
-        label: String,
-        linkColor: Int,
-        onClick: () -> Unit
-    ) {
-        val start = builder.length
-        builder.append(label)
-        builder.setSpan(
-            object : ClickableSpan() {
-                override fun onClick(widget: View) = onClick()
-                override fun updateDrawState(ds: TextPaint) {
-                    ds.color = linkColor
-                    ds.isUnderlineText = false
-                }
-            },
-            start,
-            builder.length,
-            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        binding.tvDevelopedBy.setTextWithBoldToken(
+            text = getString(R.string.about_developed_by),
+            token = "Victor Villena"
         )
     }
 
     private fun openUrl(url: String) {
         try {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            val uri = url.toUri()
+            val finalUri = if (uri.host == "villena.github.io") {
+                val appLocales = AppCompatDelegate.getApplicationLocales()
+                val locale = if (!appLocales.isEmpty) {
+                    appLocales[0]
+                } else {
+                    resources.configuration.locales[0]
+                }
+                val lang = if (locale?.language?.startsWith("es") == true) "es" else "en"
+                val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+                val theme = if (isDark) "dark" else "light"
+                uri.buildUpon()
+                    .appendQueryParameter("lang", lang)
+                    .appendQueryParameter("theme", theme)
+                    .build()
+            } else {
+                uri
+            }
+            startActivity(Intent(Intent.ACTION_VIEW, finalUri))
         } catch (_: Exception) {
             // Ignore if no browser is available
-        }
-    }
-
-    private fun showPermissionsAndSystemDialog() {
-        val writeSecure = if (repository.hasWriteSecureSettings()) {
-            getString(R.string.about_perm_granted)
-        } else {
-            getString(R.string.about_perm_denied)
-        }
-        val postNotifs = if (NotificationHelper.hasPostNotificationsPermission(this)) {
-            getString(R.string.about_perm_granted)
-        } else {
-            getString(R.string.about_perm_denied)
-        }
-        val shizukuStatus = when {
-            !ShizukuPermissionHelper.isShizukuInstalled(this) ->
-                getString(R.string.about_shizuku_not_installed)
-            !ShizukuPermissionHelper.isShizukuRunning() ->
-                getString(R.string.about_shizuku_not_running)
-            ShizukuPermissionHelper.hasShizukuPermission() ->
-                getString(R.string.about_perm_granted)
-            else ->
-                getString(R.string.about_perm_denied)
-        }
-        val mode = repository.getBatteryOptimizationState().name
-
-        val message = getString(
-            R.string.about_permissions_system_message,
-            Build.MODEL,
-            Build.MANUFACTURER,
-            Build.VERSION.RELEASE,
-            Build.VERSION.SDK_INT,
-            writeSecure,
-            postNotifs,
-            shizukuStatus,
-            mode
-        )
-
-        val diagnosticText = buildDiagnosticReport(mode = mode)
-
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.about_link_permissions_system)
-            .setMessage(message)
-            .setNegativeButton(R.string.about_btn_copy_diagnostic) { _, _ ->
-                val clipboard = getSystemService(ClipboardManager::class.java)
-                clipboard.setPrimaryClip(
-                    ClipData.newPlainText("TopUp Diagnostic Info", diagnosticText)
-                )
-            }
-            .setNeutralButton(R.string.about_btn_app_settings) { _, _ ->
-                startActivity(
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.fromParts("package", packageName, null)
-                    )
-                )
-            }
-            .setPositiveButton(R.string.about_btn_close, null)
-            .show()
-    }
-
-    private fun buildDiagnosticReport(mode: String): String {
-        val versionCode = try {
-            packageManager.getPackageInfo(packageName, 0).longVersionCode
-        } catch (_: Exception) {
-            0L
-        }
-        val writeSecure = if (repository.hasWriteSecureSettings()) "Granted" else "Not granted"
-        val postNotifs = if (NotificationHelper.hasPostNotificationsPermission(this)) {
-            "Granted"
-        } else {
-            "Not granted"
-        }
-        val shizukuStatus = when {
-            !ShizukuPermissionHelper.isShizukuInstalled(this) -> "Not installed"
-            !ShizukuPermissionHelper.isShizukuRunning() -> "Unavailable (service inactive)"
-            ShizukuPermissionHelper.hasShizukuPermission() -> "Granted"
-            else -> "Not granted"
-        }
-        val rawChargeOpt = repository.getChargeOptimizationMode()
-        val rawAdaptive = repository.isAdaptiveChargingEnabled()
-        val deadlineInfo = if (repository.isOneTime100Active) {
-            val remainingMin = ((repository.overrideDeadlineMillis - System.currentTimeMillis())
-                .coerceAtLeast(0L) / 60_000L)
-            "Active (${remainingMin} min remaining)"
-        } else {
-            "Inactive"
-        }
-
-        return buildString {
-            appendLine("=== TopUp Battery Diagnostic ===")
-            appendLine("App: $packageName v${getAppVersionName()} ($versionCode)")
-            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
-            appendLine("Android: ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
-            appendLine("Security patch: ${Build.VERSION.SECURITY_PATCH}")
-            appendLine("Build: ${Build.DISPLAY}")
-            appendLine()
-            appendLine("Permissions:")
-            appendLine("- WRITE_SECURE_SETTINGS: $writeSecure")
-            appendLine("- POST_NOTIFICATIONS: $postNotifs")
-            appendLine("- Shizuku: $shizukuStatus")
-            appendLine()
-            appendLine("Battery & app state:")
-            appendLine("- Detected mode: $mode")
-            appendLine("- charge_optimization_mode: $rawChargeOpt")
-            appendLine("- adaptive_charging_enabled: $rawAdaptive")
-            appendLine("- One-time 100% charge: $deadlineInfo")
-            appendLine("- Keep Adaptive Charging: ${repository.useAdaptiveDuringOverride}")
-            append("- Tile added: ${repository.isTileAdded}")
         }
     }
 
@@ -872,75 +609,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun grantPermissionViaShizuku() {
-        val result = ShizukuPermissionHelper.grantWriteSecureSettings(this)
-        result.onSuccess {
-            Toast.makeText(this, R.string.grant_success_toast, Toast.LENGTH_SHORT).show()
-            repository.requestTileRefresh()
-            refreshUi()
-        }.onFailure { error ->
-            Toast.makeText(
-                this,
-                getString(R.string.grant_error_toast, error.localizedMessage ?: "Error"),
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
-    private fun openShizukuInPlayStore() {
-        val pkg = ShizukuPermissionHelper.SHIZUKU_PACKAGE_NAME
-        val marketIntent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$pkg"))
-        if (marketIntent.resolveActivity(packageManager) != null) {
-            startActivity(marketIntent)
-        } else {
-            startActivity(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("https://play.google.com/store/apps/details?id=$pkg")
-                )
-            )
-        }
-    }
-
-    private fun updateShizukuUi() {
-        val isInstalled = ShizukuPermissionHelper.isShizukuInstalled(this)
-        val isRunning = ShizukuPermissionHelper.isShizukuRunning()
-        val hasShizukuPerm = ShizukuPermissionHelper.hasShizukuPermission()
-
-        binding.tvShizukuStatus.setText(
-            when {
-                !isInstalled -> R.string.shizuku_status_not_installed
-                !isRunning -> R.string.shizuku_status_not_running
-                hasShizukuPerm -> R.string.shizuku_status_ready
-                else -> R.string.shizuku_status_need_auth
-            }
-        )
-
-        when {
-            !isInstalled -> {
-                binding.btnGrantShizuku.setText(R.string.btn_install_shizuku)
-            }
-            !isRunning -> {
-                binding.btnGrantShizuku.setText(R.string.btn_open_shizuku)
-            }
-            else -> {
-                binding.btnGrantShizuku.setText(R.string.btn_grant_shizuku)
-            }
-        }
-        binding.btnGrantShizuku.isEnabled = true
-    }
-
-    private fun openShizukuApp() {
-        val launchIntent = packageManager.getLaunchIntentForPackage(
-            ShizukuPermissionHelper.SHIZUKU_PACKAGE_NAME
-        )
-        if (launchIntent != null) {
-            startActivity(launchIntent)
-        } else {
-            openShizukuInPlayStore()
-        }
-    }
-
     private fun showInitialStateSyncDialog() {
         if (initialSyncDialog?.isShowing == true) return
         val dialogBinding = DialogAdbSyncBinding.inflate(layoutInflater)
@@ -960,40 +628,46 @@ class MainActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun startPermissionPolling() {
-        permissionPollHandler.removeCallbacks(permissionPollRunnable)
-        permissionPollHandler.postDelayed(permissionPollRunnable, PERMISSION_POLL_INTERVAL_MS)
+    private var isPowerReceiverRegistered = false
+    private var isSettingsObserverRegistered = false
+
+    private val powerReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_POWER_DISCONNECTED) {
+                repository.handlePowerDisconnected()
+                refreshUi()
+            }
+        }
     }
 
-    private fun stopPermissionPolling() {
-        permissionPollHandler.removeCallbacks(permissionPollRunnable)
+    private fun registerPowerReceiver() {
+        if (isPowerReceiverRegistered) return
+        ContextCompat.registerReceiver(
+            this,
+            powerReceiver,
+            IntentFilter(Intent.ACTION_POWER_DISCONNECTED),
+            ContextCompat.RECEIVER_EXPORTED
+        )
+        isPowerReceiverRegistered = true
+    }
+
+    private fun unregisterPowerReceiver() {
+        if (!isPowerReceiverRegistered) return
+        unregisterReceiver(powerReceiver)
+        isPowerReceiverRegistered = false
     }
 
     private fun registerSettingsObserver() {
-        val modeUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_CHARGE_OPTIMIZATION_MODE)
-        val adaptiveUri = Settings.Secure.getUriFor(ChargeLimitRepository.SETTING_ADAPTIVE_CHARGING_ENABLED)
-        contentResolver.registerContentObserver(modeUri, false, settingsObserver)
-        contentResolver.registerContentObserver(adaptiveUri, false, settingsObserver)
+        if (isSettingsObserverRegistered) return
+        ChargeLimitRepository.observedSettingUris().forEach { uri ->
+            contentResolver.registerContentObserver(uri, false, settingsObserver)
+        }
+        isSettingsObserverRegistered = true
     }
 
     private fun unregisterSettingsObserver() {
+        if (!isSettingsObserverRegistered) return
         contentResolver.unregisterContentObserver(settingsObserver)
-    }
-
-    private fun registerShizukuListeners() {
-        Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
-        Shizuku.addBinderDeadListener(binderDeadListener)
-        Shizuku.addRequestPermissionResultListener(shizukuPermissionListener)
-    }
-
-    private fun unregisterShizukuListeners() {
-        Shizuku.removeBinderReceivedListener(binderReceivedListener)
-        Shizuku.removeBinderDeadListener(binderDeadListener)
-        Shizuku.removeRequestPermissionResultListener(shizukuPermissionListener)
-    }
-
-    companion object {
-        private const val SHIZUKU_PERMISSION_REQUEST_CODE = 1001
-        private const val PERMISSION_POLL_INTERVAL_MS = 1000L
+        isSettingsObserverRegistered = false
     }
 }

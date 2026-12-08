@@ -4,149 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Privacy Policy · TopUp Battery for Pixel</title>
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <script>try{var t=localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>try{var p=new URLSearchParams(location.search).get('theme'),t=(p==='light'||t==='dark')?p:localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="css/styles.css" />
   <style>
-    :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-alt: #eef2f6;
-      --text: #111827;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --accent: #16a34a;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0b1116;
-        --surface: #121a21;
-        --surface-alt: #18232c;
-        --text: #f1f5f9;
-        --text-muted: #94a3b8;
-        --border: #22303c;
-        --accent: #3ee67a;
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #0b1116;
-      --surface: #121a21;
-      --surface-alt: #18232c;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: #22303c;
-      --accent: #3ee67a;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .topbar {
-      position: relative;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .topbar-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .topbar-brand img {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-    }
-
-    .topbar-sub {
-      font-weight: 300;
-      color: var(--text-muted);
-    }
-
-    .topbar-nav {
-      display: flex;
-      gap: 18px;
-      font-size: 0.9rem;
-    }
-
-    .topbar-nav a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    .topbar-nav a:hover { color: var(--text); }
-
-    .nav-toggle {
-      display: none;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: none;
-      background: var(--surface);
-      color: var(--text);
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    @media (max-width: 680px) {
-      .nav-toggle { display: inline-flex; }
-      .topbar-nav {
-        display: none;
-        position: absolute;
-        top: calc(100% - 4px);
-        left: 20px;
-        right: 20px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-        padding: 10px;
-        background: var(--surface);
-        border-radius: 16px;
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
-        z-index: 40;
-      }
-      .topbar-nav.is-open { display: flex; }
-      .topbar-nav a {
-        padding: 10px 14px;
-        border-radius: 10px;
-      }
-      .topbar-nav a:hover { background: var(--surface-alt); }
-    }
-
-    .container {
-      max-width: 820px;
-      margin: 0 auto;
-      padding: 16px 20px 64px;
-    }
-
-    .doc-card {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 32px;
-    }
-
     .doc-card h1 {
       font-size: 1.9rem;
       margin-bottom: 10px;
@@ -182,38 +46,12 @@
       padding: 2px 6px;
       border-radius: 6px;
     }
-
-    footer {
-      max-width: 820px;
-      margin: 0 auto 36px;
-      padding: 20px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.84rem;
-    }
-
-    footer nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-bottom: 10px;
-    }
-
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    footer a:hover { text-decoration: underline; }
   </style>
 </head>
-<body>
+<body data-i18n-title="title.privacy">
   <header class="topbar">
     <a class="topbar-brand" href="index.html">
-      <img src="icon.svg" alt="TopUp Battery" />
+      <img src="assets/icon.svg" alt="TopUp Battery" />
       <span>TopUp Battery <span class="topbar-sub">for Pixel</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
@@ -221,64 +59,65 @@
       <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
     </button>
     <nav class="topbar-nav">
-      <a href="index.html">Home</a>
-      <a href="guide.html">User Guide</a>
-      <a href="docs.html">Documentation</a>
-      <a href="https://github.com/villena/topupbattery">GitHub</a>
-      <a href="index.html#faq">FAQ</a>
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="guide.html" data-i18n="nav.guide">User Guide</a>
+      <a href="docs.html" data-i18n="nav.docs">Documentation</a>
+      <a href="https://github.com/villena/topupbattery" data-i18n="nav.github">GitHub</a>
+      <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
     </nav>
   </header>
 
   <main class="container">
     <article id="mdContent" class="doc-card">
-      <h1>Privacy Policy</h1>
-      <p><strong>Last updated:</strong> December 2026</p>
-      <p>TopUp Battery ("the App") is an independent, open-source utility for Google Pixel devices. Your privacy is fundamental to how the App is designed.</p>
+      <h1 data-i18n="privacy.h1">Privacy Policy</h1>
+      <p data-i18n-html="privacy.updated"><strong>Last updated:</strong> December 2026</p>
+      <p data-i18n="privacy.intro">TopUp Battery ("the App") is an independent, open-source utility for Google Pixel devices. Your privacy is fundamental to how the App is designed.</p>
 
-      <h2>1. Data Collection</h2>
-      <p>TopUp Battery <strong>does not collect, store, transmit, or share</strong> any personal data, usage analytics, crash reports, device identifiers, or telemetry.</p>
+      <h2 data-i18n="privacy.s1.title">1. Data Collection</h2>
+      <p data-i18n-html="privacy.s1.p">TopUp Battery <strong>does not collect, store, transmit, or share</strong> any personal data, usage analytics, crash reports, device identifiers, or telemetry.</p>
       <ul>
-        <li>The App does <strong>not</strong> include any third-party analytics, advertising, or tracking SDKs.</li>
-        <li>The App does <strong>not</strong> request the <code>INTERNET</code> permission and makes <strong>no network connections</strong> on its own.</li>
+        <li data-i18n-html="privacy.s1.li1">The App does <strong>not</strong> include any third-party analytics, advertising, or tracking SDKs.</li>
+        <li data-i18n-html="privacy.s1.li2">The App does <strong>not</strong> request the <code>INTERNET</code> permission and makes <strong>no network connections</strong> on its own.</li>
       </ul>
 
-      <h2>2. Local Storage</h2>
-      <p>All app state is stored strictly locally on your device using Android <code>SharedPreferences</code> (<code>charge_limit_prefs</code>), including:</p>
+      <h2 data-i18n="privacy.s2.title">2. Local Storage</h2>
+      <p data-i18n-html="privacy.s2.p1">All app state is stored strictly locally on your device using Android <code>SharedPreferences</code> (<code>charge_limit_prefs</code>), including:</p>
       <ul>
-        <li>The active 24-hour 100% charge override deadline (if any).</li>
-        <li>Your previous battery optimization state so it can be restored automatically.</li>
-        <li>User preferences (such as keeping Adaptive Charging enabled during an override, Quick Settings tile status, and welcome notice acceptance).</li>
+        <li data-i18n="privacy.s2.li1">The active 24-hour 100% charge override deadline (if any).</li>
+        <li data-i18n="privacy.s2.li2">Your previous battery optimization state so it can be restored automatically.</li>
+        <li data-i18n="privacy.s2.li3">User preferences (such as keeping Adaptive Charging enabled during an override, Quick Settings tile status, and welcome notice acceptance).</li>
       </ul>
-      <p>This data never leaves your device and is deleted if you clear the App's data or uninstall the App.</p>
+      <p data-i18n="privacy.s2.p2">This data never leaves your device and is deleted if you clear the App's data or uninstall the App.</p>
 
-      <h2>3. Permissions Used</h2>
+      <h2 data-i18n="privacy.s3.title">3. Permissions Used</h2>
       <ul>
-        <li><strong><code>WRITE_SECURE_SETTINGS</code></strong> <em>(required)</em>: Used solely to read and update Android's native charging optimization settings (<code>charge_optimization_mode</code> and <code>adaptive_charging_enabled</code>) between the 80% limit and a temporary 100% charge.</li>
-        <li><strong><code>POST_NOTIFICATIONS</code></strong> <em>(optional)</em>: Used solely to display the active 24-hour 100% charge countdown notification and alert you if system battery settings are changed manually while the timer is active.</li>
-        <li><strong>Shizuku</strong> <em>(optional, one-time setup)</em>: Used only if you choose to grant <code>WRITE_SECURE_SETTINGS</code> directly on-device without a PC.</li>
+        <li data-i18n-html="privacy.s3.li1"><strong><code>WRITE_SECURE_SETTINGS</code></strong> <em>(required)</em>: Used solely to read and update Android's native charging optimization settings (<code>charge_optimization_mode</code> and <code>adaptive_charging_enabled</code>) between the 80% limit and a temporary 100% charge.</li>
+        <li data-i18n-html="privacy.s3.li2"><strong><code>POST_NOTIFICATIONS</code></strong> <em>(optional)</em>: Used solely to display the active 24-hour 100% charge countdown notification, notify you when the 80% limit is restored, and alert you if system battery settings are changed manually while the timer is active.</li>
+        <li data-i18n-html="privacy.s3.li3"><strong>Shizuku</strong> <em>(optional, one-time setup)</em>: Used only if you choose to grant <code>WRITE_SECURE_SETTINGS</code> directly on-device without a PC.</li>
       </ul>
 
-      <h2>4. Diagnostic Information</h2>
-      <p>The <strong>Permissions &amp; system</strong> dialog includes a <strong>Copy diagnostic info</strong> button. When tapped, it copies technical device and app state information (device model, Android version, security patch, permission status, and battery setting values) to your local clipboard. Nothing is sent automatically; it is only shared if you choose to paste it (for example, when reporting an issue on GitHub).</p>
+      <h2 data-i18n="privacy.s4.title">4. Diagnostic Information</h2>
+      <p data-i18n-html="privacy.s4.p">The <strong>Permissions &amp; system</strong> dialog includes a <strong>Copy diagnostic info</strong> button. When tapped, it copies technical device and app state information (device model, Android version, security patch, permission status, and battery setting values) to your local clipboard. Nothing is sent automatically; it is only shared if you choose to paste it (for example, when reporting an issue on GitHub).</p>
 
-      <h2>5. External Links</h2>
-      <p>The App contains links to external web pages (such as the GitHub repository, license, and this privacy policy). Opening these links leaves the App and uses your device's web browser, which is governed by its own privacy practices.</p>
+      <h2 data-i18n="privacy.s5.title">5. External Links</h2>
+      <p data-i18n="privacy.s5.p">The App contains links to external web pages (such as the GitHub repository, license, and this privacy policy). Opening these links leaves the App and uses your device's web browser, which is governed by its own privacy practices.</p>
 
-      <h2>6. Changes to This Policy</h2>
-      <p>Any updates to this Privacy Policy will be published in this file in the project repository.</p>
+      <h2 data-i18n="privacy.s6.title">6. Changes to This Policy</h2>
+      <p data-i18n="privacy.s6.p">Any updates to this Privacy Policy will be published in this file in the project repository.</p>
     </article>
   </main>
 
   <footer>
+    <p style="margin-bottom: 10px; font-weight: 600;" data-i18n="footer.boring">The boring stuff</p>
     <nav>
-      <a href="index.html">Home</a>
-      <a href="docs.html">Documentation</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="license.html">License</a>
-      <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer">Contact</a>
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="docs.html" data-i18n="nav.docs">Documentation</a>
+      <a href="privacy.html" data-i18n="nav.privacy">Privacy Policy</a>
+      <a href="license.html" data-i18n="nav.license">License</a>
+      <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer" data-i18n="nav.contact">Contact</a>
     </nav>
-    <p>TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
-    <p style="margin-top: 6px; font-size: 0.78rem;">Developed by <strong>Victor Villena</strong></p>
+    <p data-i18n="footer.disclaimer">TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
+    <p style="margin-top: 6px; font-size: 0.78rem;" data-i18n-html="footer.developed">Made by <strong>Victor Villena</strong> (mostly)</p>
   </footer>
 
   <script>
@@ -317,13 +156,19 @@
       return html;
     }
 
-    fetch('../PRIVACY.md')
-      .then((res) => (res.ok ? res.text() : Promise.reject()))
-      .then((md) => {
-        if (md.trim()) document.getElementById('mdContent').innerHTML = renderMarkdown(md);
-      })
-      .catch(() => { /* Uses embedded fallback on GitHub Pages or file:// */ });
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.TOPUP_LANG === 'es') return;
+      fetch('../PRIVACY.md')
+        .then((res) => (res.ok ? res.text() : Promise.reject()))
+        .then((md) => {
+          if (md.trim() && window.TOPUP_LANG !== 'es') {
+            document.getElementById('mdContent').innerHTML = renderMarkdown(md);
+          }
+        })
+        .catch(() => { /* Uses embedded fallback on GitHub Pages or file:// */ });
+    });
   </script>
-  <script src="nav.js" defer></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/i18n.js" defer></script>
 </body>
 </html>

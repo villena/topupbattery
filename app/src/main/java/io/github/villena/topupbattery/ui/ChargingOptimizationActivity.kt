@@ -37,7 +37,7 @@ class ChargingOptimizationActivity : AppCompatActivity() {
 
         applySystemBarInsets()
 
-        repository = ChargeLimitRepository(applicationContext)
+        repository = ChargeLimitRepository.getInstance(applicationContext)
         if (!repository.hasWriteSecureSettings()) {
             startActivity(android.content.Intent(this, MainActivity::class.java))
             finish()
@@ -166,6 +166,13 @@ class ChargingOptimizationActivity : AppCompatActivity() {
         binding.switchKeepAdaptive.isChecked = keepAdaptive
         binding.switchKeepAdaptive.setThumbIconResource(
             if (keepAdaptive) R.drawable.ic_switch_check else R.drawable.ic_switch_close
+        )
+        binding.tvKeepAdaptiveSummary.setText(
+            if (keepAdaptive) {
+                R.string.switch_keep_adaptive_summary_on
+            } else {
+                R.string.switch_keep_adaptive_summary
+            }
         )
         isUpdatingUi = false
 

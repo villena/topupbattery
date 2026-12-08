@@ -7,869 +7,19 @@
   <title>TopUp Battery for Pixel</title>
   <meta name="description"
     content="Temporarily charge your Google Pixel to 100% for 24 hours, then automatically return to the 80% charging limit." />
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <script>try{var t=localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
-  <style>
-    :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-alt: #eef2f6;
-      --text: #111827;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --accent: #3ee67a;
-      --accent-dark: #16a34a;
-      --accent-soft: #dcfce7;
-      --accent-text: #14532d;
-      --battery-empty: #cbd5e1;
-      --battery-80: #475569;
-      --code-bg: #0f172a;
-      --code-text: #e2e8f0;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0b1116;
-        --surface: #121a21;
-        --surface-alt: #18232c;
-        --text: #f1f5f9;
-        --text-muted: #94a3b8;
-        --border: #22303c;
-        --accent: #3ee67a;
-        --accent-dark: #3ee67a;
-        --accent-soft: #143321;
-        --accent-text: #bbf7d0;
-        --battery-empty: #94a3b8;
-        --battery-80: #475569;
-        --code-bg: #090d10;
-        --code-text: #e2e8f0;
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #0b1116;
-      --surface: #121a21;
-      --surface-alt: #18232c;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: #22303c;
-      --accent: #3ee67a;
-      --accent-dark: #3ee67a;
-      --accent-soft: #143321;
-      --accent-text: #bbf7d0;
-      --battery-empty: #94a3b8;
-      --battery-80: #475569;
-      --code-bg: #090d10;
-      --code-text: #e2e8f0;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .topbar {
-      position: relative;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .topbar-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .topbar-brand img {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-    }
-
-    .topbar-sub {
-      font-weight: 300;
-      color: var(--text-muted);
-    }
-
-    .topbar-nav {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      font-size: 0.9rem;
-    }
-
-    .topbar-nav a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    .topbar-nav a:hover {
-      color: var(--text);
-    }
-
-    .nav-toggle {
-      display: none;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: none;
-      background: var(--surface);
-      color: var(--text);
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    @media (max-width: 680px) {
-      .nav-toggle {
-        display: inline-flex;
-      }
-
-      .topbar-nav {
-        display: none;
-        position: absolute;
-        top: calc(100% - 4px);
-        left: 20px;
-        right: 20px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-        padding: 10px;
-        background: var(--surface);
-        border-radius: 16px;
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
-        z-index: 40;
-      }
-
-      .topbar-nav.is-open {
-        display: flex;
-      }
-
-      .topbar-nav a {
-        padding: 10px 14px;
-        border-radius: 10px;
-      }
-
-      .topbar-nav a:hover {
-        background: var(--surface-alt);
-      }
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 20px 20px 64px;
-    }
-
-    /* Hero */
-    .hero {
-      display: grid;
-      grid-template-columns: 1.12fr 0.88fr;
-      gap: 28px;
-      align-items: center;
-      padding: 24px 0 40px;
-    }
-
-    .hero-visual {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    @media (max-width: 900px) {
-      .hero {
-        grid-template-columns: 1fr;
-        text-align: center;
-      }
-    }
-
-    .brand-lockup {
-      display: inline-block;
-      margin-bottom: 18px;
-      color: var(--text);
-    }
-
-    .brand-svg {
-      display: block;
-      width: min(310px, 82vw);
-      height: auto;
-    }
-
-    .hero-tagline {
-      color: var(--text-muted);
-      font-size: 1.08rem;
-      max-width: 480px;
-      margin-bottom: 14px;
-    }
-
-    .mobile-break {
-      display: none;
-    }
-
-    @media (max-width: 900px) {
-      .hero-tagline {
-        margin-left: auto;
-        margin-right: auto;
-      }
-    }
-
-    @media (max-width: 680px) {
-      .mobile-break {
-        display: inline;
-      }
-    }
-
-    .store-actions {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 4px;
-    }
-
-    .store-slot {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .store-badge {
-      display: inline-flex;
-      text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    a.store-badge:hover {
-      transform: translateY(-1px);
-      opacity: 0.92;
-    }
-
-    .store-badge.is-disabled {
-      opacity: 0.55;
-      filter: grayscale(20%);
-      pointer-events: none;
-      cursor: default;
-    }
-
-    .coming-soon {
-      position: absolute;
-      top: 50%;
-      right: 10px;
-      transform: translateY(-50%);
-      background: rgba(15, 23, 42, 0.28);
-      backdrop-filter: blur(1.5px);
-      color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-
-    .store-badge img {
-      height: 46px;
-      width: auto;
-      display: block;
-    }
-
-    @media (max-width: 900px) {
-      .store-actions {
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 8px;
-      }
-    }
-
-    .hero-meta {
-      display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 14px;
-      font-size: 0.78rem;
-      font-weight: 500;
-      color: var(--text-muted);
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    @media (max-width: 900px) {
-      .hero-meta {
-        flex-wrap: wrap;
-        white-space: normal;
-      }
-    }
-
-    /* Animation Stage */
-    .battery-stage {
-      width: 100%;
-      max-width: 440px;
-      justify-self: center;
-      background: var(--surface);
-      border-radius: 28px;
-      min-height: 168px;
-      padding: 24px 28px;
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.07);
-    }
-
-    .battery-svg {
-      width: 64px;
-      height: 112px;
-      flex-shrink: 0;
-    }
-
-    .stage-text {
-      text-align: left;
-      font-size: 0.94rem;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .stage-text strong {
-      display: block;
-      color: var(--text);
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .battery-stage.animating .wave-80 {
-      animation: waveSlide 1.6s linear infinite;
-    }
-
-    .battery-stage.animating .topup-group {
-      animation: fillTopUp 3.2s ease-in-out infinite;
-    }
-
-    .battery-stage.animating .wave-topup {
-      animation: waveSlideReverse 1.6s linear infinite;
-    }
-
-    .battery-stage.animating .demo-check {
-      stroke-dasharray: 22;
-      stroke-dashoffset: 22;
-      animation: drawCheck 3.2s ease-in-out infinite;
-    }
-
-    @keyframes waveSlide {
-      0% {
-        transform: translateX(0px);
-      }
-
-      100% {
-        transform: translateX(-32px);
-      }
-    }
-
-    @keyframes waveSlideReverse {
-      0% {
-        transform: translateX(-32px);
-      }
-
-      100% {
-        transform: translateX(0px);
-      }
-    }
-
-    @keyframes fillTopUp {
-      0% {
-        transform: translateY(22px);
-        opacity: 1;
-      }
-
-      52% {
-        transform: translateY(-4px);
-        opacity: 1;
-      }
-
-      90% {
-        transform: translateY(-4px);
-        opacity: 1;
-      }
-
-      100% {
-        transform: translateY(22px);
-        opacity: 0.25;
-      }
-    }
-
-    @keyframes drawCheck {
-
-      0%,
-      53% {
-        stroke-dashoffset: 22;
-        opacity: 0;
-      }
-
-      54% {
-        stroke-dashoffset: 22;
-        opacity: 1;
-      }
-
-      64%,
-      88% {
-        stroke-dashoffset: 0;
-        opacity: 1;
-      }
-
-      92%,
-      100% {
-        stroke-dashoffset: 0;
-        opacity: 0;
-      }
-    }
-
-    .screenshots-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    @media (max-width: 900px) {
-      .screenshots-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 8px;
-      }
-
-      .screenshot-slot {
-        flex: 0 0 62%;
-        max-width: 230px;
-        scroll-snap-align: start;
-      }
-    }
-
-    .screenshot-slot {
-      background: var(--surface);
-      border-radius: 22px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .screenshot-frame {
-      aspect-ratio: 9 / 19;
-      border-radius: 14px;
-      background: var(--surface-alt);
-      border: 1.5px dashed var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 16px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-    }
-
-    .screenshot-frame svg {
-      width: 28px;
-      height: 28px;
-      opacity: 0.5;
-    }
-
-    .screenshot-caption {
-      text-align: center;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      padding-bottom: 4px;
-    }
-
-    /* Visual Flow */
-    .section {
-      margin-top: 44px;
-      scroll-margin-top: 24px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .section-title {
-      font-size: 1.3rem;
-      font-weight: 700;
-    }
-
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
-    .step-card {
-      background: var(--surface);
-      border-radius: 20px;
-      display: grid;
-      grid-template-columns: 1fr 3fr;
-      overflow: hidden;
-    }
-
-    .step-num-col {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .step-num-bg {
-      font-size: 10rem;
-      font-weight: 900;
-      line-height: 0.7;
-      color: var(--text);
-      opacity: 0.08;
-      transform: translate(-12%, 12%);
-      user-select: none;
-    }
-
-    .step-body {
-      padding: 20px 20px 20px 6px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    .step-body h3 {
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .step-body p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    :not(pre):not(.code-box)>code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.84em;
-      background: var(--surface-alt);
-      color: var(--text);
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .card {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 20px;
-    }
-
-    .card h3 {
-      font-size: 1rem;
-      margin-bottom: 4px;
-    }
-
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    @media (max-width: 860px) {
-      .features-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 520px) {
-      .features-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .feature-svg-bg {
-      width: 96px;
-      height: 96px;
-      color: var(--text);
-      opacity: 0.08;
-      transform: translate(-16%, 10%);
-      flex-shrink: 0;
-    }
-
-    .feature-svg-bg.bolt {
-      width: 112px;
-      height: 112px;
-      transform: translate(-4%, 8%);
-    }
-
-    .code-row {
-      display: flex;
-      align-items: stretch;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .code-box {
-      flex: 1;
-      min-width: 0;
-      display: flex;
-      align-items: center;
-      background: var(--code-bg);
-      color: var(--code-text);
-      padding: 12px 14px;
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-
-    .code-box code {
-      font-size: 0.84rem;
-      white-space: nowrap;
-    }
-
-    .copy-btn {
-      flex-shrink: 0;
-      background: var(--surface-alt);
-      color: var(--text);
-      border: 0;
-      border-radius: 12px;
-      padding: 0 18px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .copy-btn:hover {
-      opacity: 0.88;
-      transform: translateY(-1px);
-    }
-
-    .faq-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    details.faq-item {
-      background: var(--surface);
-      border-radius: 18px;
-      padding: 16px 20px;
-    }
-
-    details.faq-item summary {
-      list-style: none;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.96rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    details.faq-item summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details.faq-item summary::after {
-      content: "+";
-      font-size: 1.2rem;
-      font-weight: 400;
-      color: var(--text-muted);
-      line-height: 1;
-      transition: transform 0.25s ease;
-    }
-
-    details.faq-item[open] summary::after {
-      transform: rotate(45deg);
-    }
-
-    .faq-answer {
-      display: grid;
-      grid-template-rows: 0fr;
-      opacity: 0;
-      transition: grid-template-rows 0.28s ease, opacity 0.22s ease;
-    }
-
-    details.faq-item.is-open .faq-answer {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
-
-    .faq-answer>p {
-      overflow: hidden;
-      margin-top: 0;
-      padding-top: 10px;
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      line-height: 1.55;
-      text-align: justify;
-    }
-
-    .support-card {
-      background: var(--surface);
-      border-radius: 20px;
-      padding: 22px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    .support-copy h2 {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-
-    .support-copy p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    .support-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .support-img-btn {
-      display: inline-flex;
-      text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .support-img-btn:hover {
-      transform: translateY(-1px);
-      opacity: 0.92;
-    }
-
-    .support-img-btn img {
-      height: 44px;
-      width: auto;
-      display: block;
-    }
-
-    .support-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 44px;
-      min-width: 156px;
-      padding: 0 18px;
-      border-radius: 7px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-    }
-
-    .support-btn:hover {
-      transform: translateY(-1px);
-      opacity: 0.92;
-    }
-
-    .support-btn svg {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-    }
-
-    .support-btn.paypal {
-      background: #0070ba;
-      color: #ffffff;
-    }
-
-    @media (max-width: 520px) {
-      .support-actions {
-        flex-wrap: nowrap;
-        gap: 10px;
-      }
-
-      .support-img-btn img {
-        height: 38px;
-      }
-
-      .support-btn {
-        height: 38px;
-        min-width: 0;
-        padding: 0 12px;
-        font-size: 0.82rem;
-        white-space: nowrap;
-      }
-    }
-
-    footer {
-      margin-top: 52px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      text-align: center;
-    }
-
-    footer nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-bottom: 10px;
-    }
-
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-  </style>
+  <script>try{var p=new URLSearchParams(location.search).get('theme'),t=(p==='light'||p==='dark')?p:localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/home.css" />
 </head>
 
-<body>
+<body data-i18n-title="title.index">
   <header class="topbar">
     <a class="topbar-brand" href="index.html">
-      <img src="icon.svg" alt="TopUp Battery" />
+      <img src="assets/icon.svg" alt="TopUp Battery" />
       <span>TopUp Battery <span class="topbar-sub">for Pixel</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
@@ -886,11 +36,11 @@
       </svg>
     </button>
     <nav class="topbar-nav">
-      <a href="#setup">Setup</a>
-      <a href="guide.html">User Guide</a>
-      <a href="docs.html">Documentation</a>
-      <a href="https://github.com/villena/topupbattery">GitHub</a>
-      <a href="#faq">FAQ</a>
+      <a href="#setup" data-i18n="nav.setup">Setup</a>
+      <a href="guide.html" data-i18n="nav.guide">User Guide</a>
+      <a href="docs.html" data-i18n="nav.docs">Documentation</a>
+      <a href="https://github.com/villena/topupbattery" data-i18n="nav.github">GitHub</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
     </nav>
   </header>
 
@@ -902,38 +52,44 @@
             <path fill="currentColor" d="M36.03200000000004 42.0V13.488000000000003H41.97200000000004V42.0ZM27.23200000000004 16.128V10.496000000000002H50.772000000000034V16.128ZM65.24055882352945 42.704Q61.72800000000004 42.704 59.022000000000034 41.141999999999996Q56.31600000000004 39.58 54.79800000000004 36.873999999999995Q53.28000000000004 34.168 53.28000000000004 30.78Q53.28000000000004 27.392000000000003 54.79800000000004 24.686Q56.31600000000004 21.98 59.01698529411769 20.418Q61.71797058823533 18.856 65.24298529411769 18.856Q68.76800000000003 18.856 71.44819459459463 20.44561224489796Q74.12838918918922 22.03522448979592 75.65019459459464 24.71361224489796Q77.17200000000004 27.392000000000003 77.17200000000004 30.78Q77.17200000000004 34.168 75.65400000000004 36.873999999999995Q74.13600000000004 39.58 71.44455882352945 41.141999999999996Q68.75311764705886 42.704 65.24055882352945 42.704ZM65.24800000000003 37.336Q66.92000000000004 37.336 68.30751145038172 36.55814901960784Q69.69502290076339 35.78029803921569 70.55151145038172 34.30914509803922Q71.40800000000004 32.83799215686275 71.40800000000004 30.77499607843137Q71.40800000000004 28.712000000000003 70.55000000000004 27.26Q69.69200000000004 25.808 68.30600000000004 25.016Q66.92000000000004 24.224 65.27000000000004 24.224Q63.62000000000003 24.224 62.19000000000003 25.016Q60.76000000000003 25.808 59.90200000000004 27.269364864864865Q59.04400000000004 28.73072972972973 59.04400000000004 30.78Q59.04400000000004 32.847405405405404 59.90200000000004 34.3217027027027Q60.76000000000003 35.796 62.19756250000003 36.566Q63.63512500000004 37.336 65.24800000000003 37.336ZM81.48400000000004 51.504V19.560000000000002H86.89600000000003V22.288H87.24800000000003Q87.82000000000004 21.408 88.76600000000003 20.616Q89.71200000000003 19.824 91.03200000000004 19.340000000000003Q92.35200000000003 18.856 93.98000000000003 18.856Q97.06000000000003 18.856 99.50200000000004 20.374000000000002Q101.94400000000003 21.892 103.37400000000002 24.576Q104.80400000000003 27.26 104.80400000000003 30.78Q104.80400000000003 34.3 103.37400000000002 36.983999999999995Q101.94400000000003 39.668 99.50200000000004 41.186Q97.06000000000003 42.704 93.98000000000003 42.704Q91.56000000000003 42.704 89.82200000000003 41.67Q88.08400000000003 40.636 87.24800000000003 39.316H86.89600000000003L87.24800000000003 42.484V51.504ZM92.96800000000003 37.38Q94.59600000000003 37.38 95.98200000000003 36.566Q97.36800000000002 35.752 98.22600000000003 34.256Q99.08400000000003 32.76 99.08400000000003 30.78Q99.08400000000003 28.756 98.22600000000003 27.304000000000002Q97.36800000000002 25.852 95.98200000000003 25.038Q94.59600000000003 24.224 92.96800000000003 24.224Q91.38400000000003 24.224 89.99800000000002 25.038Q88.61200000000002 25.852 87.75400000000002 27.326Q86.89600000000003 28.8 86.89600000000003 30.78Q86.89600000000003 32.76 87.75400000000002 34.233999999999995Q88.61200000000002 35.708 89.99800000000002 36.544Q91.38400000000003 37.38 92.96800000000003 37.38ZM121.74400000000003 42.704Q118.04800000000002 42.704 115.29800000000002 41.120000000000005Q112.54800000000002 39.536 111.03000000000003 36.566Q109.51200000000003 33.596000000000004 109.51200000000003 29.46V10.496000000000002H115.40800000000002V29.812Q115.40800000000002 31.885158620689655 116.11200000000002 33.53257931034483Q116.81600000000002 35.18 118.24600000000001 36.126000000000005Q119.67600000000002 37.072 121.75934453781515 37.072Q123.84268907563028 37.072 125.25512605042019 36.127459183673466Q126.6675630252101 35.182918367346936 127.37378151260506 33.534602040816324Q128.08 31.886285714285712 128.08 29.812V10.496000000000002H133.97600000000003V29.46Q133.97600000000003 33.37285714285714 132.48000000000002 36.36642857142857Q130.984 39.36 128.25600000000003 41.032Q125.52800000000002 42.704 121.74400000000003 42.704ZM139.916 51.504V19.560000000000002H145.328V22.288H145.68Q146.252 21.408 147.198 20.616Q148.144 19.824 149.464 19.340000000000003Q150.784 18.856 152.412 18.856Q155.49200000000002 18.856 157.93400000000003 20.374000000000002Q160.376 21.892 161.80599999999998 24.576Q163.236 27.26 163.236 30.78Q163.236 34.3 161.80599999999998 36.983999999999995Q160.376 39.668 157.93400000000003 41.186Q155.49200000000002 42.704 152.412 42.704Q149.99200000000002 42.704 148.25400000000002 41.67Q146.51600000000002 40.636 145.68 39.316H145.328L145.68 42.484V51.504ZM151.4 37.38Q153.028 37.38 154.414 36.566Q155.8 35.752 156.65800000000002 34.256Q157.51600000000002 32.76 157.51600000000002 30.78Q157.51600000000002 28.756 156.65800000000002 27.304000000000002Q155.8 25.852 154.414 25.038Q153.028 24.224 151.4 24.224Q149.816 24.224 148.43 25.038Q147.044 25.852 146.186 27.326Q145.328 28.8 145.328 30.78Q145.328 32.76 146.186 34.233999999999995Q147.044 35.708 148.43 36.544Q149.816 37.38 151.4 37.38ZM178.636 42.0V10.496000000000002H190.956Q193.684 10.496000000000002 195.862 11.618000000000002Q198.04 12.740000000000002 199.316 14.588000000000001Q200.592 16.436 200.592 18.724Q200.592 21.188000000000002 199.382 22.904000000000003Q198.172 24.62 196.368 25.5V25.852Q198.788 26.688000000000002 200.262 28.602Q201.736 30.516 201.736 33.244Q201.736 35.928 200.35 37.885999999999996Q198.964 39.844 196.61 40.922Q194.256 42.0 191.39600000000002 42.0ZM181.936 28.448V23.344H190.516Q191.88 23.344 192.826 22.838Q193.772 22.332 194.278 21.452Q194.784 20.572000000000003 194.784 19.560000000000002Q194.784 18.504 194.3 17.668Q193.816 16.832 192.892 16.326Q191.96800000000002 15.82 190.692 15.82H184.576V36.588H191.176Q192.672 36.588 193.684 36.06Q194.696 35.532 195.224 34.608Q195.752 33.684 195.752 32.54Q195.752 31.352 195.224 30.428Q194.696 29.504 193.64 28.976Q192.584 28.448 191.0 28.448ZM212.95600000000002 42.704Q210.58 42.704 208.75400000000002 41.757999999999996Q206.928 40.812 205.872 39.096000000000004Q204.816 37.38 204.816 35.136Q204.816 32.804 206.026 31.132Q207.23600000000002 29.46 209.282 28.536Q211.328 27.612000000000002 213.836 27.612000000000002Q215.20000000000002 27.612000000000002 216.322 27.766000000000002Q217.44400000000002 27.92 218.324 28.14Q219.204 28.36 219.776 28.624000000000002V27.656Q219.776 25.852 218.412 24.686Q217.048 23.52 214.672 23.52Q213.08800000000002 23.52 211.61400000000003 24.246000000000002Q210.14000000000001 24.972 209.172 26.16L205.476 23.256Q206.57600000000002 21.848000000000003 208.02800000000002 20.858000000000004Q209.48000000000002 19.868000000000002 211.24 19.362000000000002Q213.0 18.856 214.936 18.856Q220.084 18.856 222.768 21.232Q225.452 23.608 225.452 28.184V42.0H219.776V39.712H219.424Q218.80800000000002 40.504 217.88400000000001 41.186Q216.96 41.868 215.728 42.286Q214.496 42.704 212.95600000000002 42.704ZM214.32000000000002 38.216Q216.08 38.216 217.29000000000002 37.446Q218.5 36.676 219.138 35.444Q219.776 34.212 219.776 32.848Q218.80800000000002 32.364000000000004 217.57600000000002 32.078Q216.34400000000002 31.792 215.068 31.792Q212.51600000000002 31.792 211.548 32.760000000000005Q210.58 33.728 210.58 35.136Q210.58 36.456 211.526 37.336Q212.472 38.216 214.32000000000002 38.216ZM229.016 24.488V19.560000000000002H233.152V24.488ZM240.368 42.352Q236.892 42.352 234.91199999999998 40.349999999999994Q232.932 38.348 232.932 34.828V13.224H238.696V33.772Q238.696 35.4 239.356 36.17Q240.016 36.94 241.512 36.94Q242.216 36.94 242.832 36.742Q243.448 36.544 244.37199999999999 35.972V41.604Q243.404 41.956 242.414 42.153999999999996Q241.424 42.352 240.368 42.352ZM238.476 24.488V19.560000000000002H244.19599999999997V24.488ZM247.27599999999998 24.488V19.560000000000002H251.41199999999998V24.488ZM258.628 42.352Q255.152 42.352 253.17199999999997 40.349999999999994Q251.19199999999998 38.348 251.19199999999998 34.828V13.224H256.95599999999996V33.772Q256.95599999999996 35.4 257.616 36.17Q258.276 36.94 259.772 36.94Q260.476 36.94 261.092 36.742Q261.70799999999997 36.544 262.632 35.972V41.604Q261.664 41.956 260.674 42.153999999999996Q259.68399999999997 42.352 258.628 42.352ZM256.736 24.488V19.560000000000002H262.45599999999996V24.488ZM277.724 42.704Q274.33599999999996 42.704 271.674 41.164Q269.012 39.624 267.494 36.94Q265.976 34.256 265.976 30.823999999999998Q265.976 27.612000000000002 267.472 24.884Q268.96799999999996 22.156000000000002 271.56399999999996 20.506Q274.15999999999997 18.856 277.50399999999996 18.856Q281.11199999999997 18.856 283.57599999999996 20.396Q286.03999999999996 21.936 287.316 24.51Q288.592 27.084000000000003 288.592 30.208Q288.592 30.912 288.548 31.418Q288.50399999999996 31.924 288.46 32.144H269.188V28.052H283.048Q283.00399999999996 27.304000000000002 282.60799999999995 26.512Q282.212 25.720000000000002 281.508 25.060000000000002Q280.804 24.400000000000002 279.81399999999996 23.982Q278.82399999999996 23.564 277.548 23.564Q275.876 23.564 274.49 24.444000000000003Q273.104 25.324 272.312 26.886000000000003Q271.52 28.448 271.52 30.604Q271.52 32.848 272.356 34.41Q273.192 35.972 274.62199999999996 36.786Q276.05199999999996 37.6 277.81199999999995 37.6Q279.88 37.6 281.288 36.698Q282.69599999999997 35.796 283.488 34.432L288.152 36.72Q286.568 39.492 284.01599999999996 41.098Q281.464 42.704 277.724 42.704ZM292.90399999999994 42.0V19.560000000000002H298.316V22.552H298.66799999999995Q299.23999999999995 21.496000000000002 300.1859999999999 20.682000000000002Q301.13199999999995 19.868000000000002 302.40799999999996 19.384Q303.68399999999997 18.900000000000002 305.13599999999997 18.900000000000002Q306.01599999999996 18.900000000000002 306.7199999999999 19.032000000000004Q307.4239999999999 19.164 307.95199999999994 19.384V25.148Q307.02799999999996 24.796 306.126 24.554000000000002Q305.22399999999993 24.312 304.21199999999993 24.312Q302.4959999999999 24.312 301.24199999999996 25.17Q299.98799999999994 26.028 299.328 27.502Q298.66799999999995 28.976 298.66799999999995 30.823999999999998V42.0ZM320.13999999999993 50.492Q320.0079999999999 50.8 319.8979999999999 51.042Q319.78799999999995 51.284 319.69999999999993 51.504H313.4959999999999Q313.67199999999997 51.152 314.178 50.03Q314.68399999999997 48.908 315.03599999999994 48.116Q315.29999999999995 47.588 315.65199999999993 46.751999999999995Q316.00399999999996 45.916 316.37799999999993 45.102Q316.75199999999995 44.288 316.9719999999999 43.848L320.35999999999996 36.324L321.54799999999994 33.508L327.13599999999997 19.560000000000002H333.55999999999995L321.98799999999994 46.224000000000004Q321.50399999999996 47.368 321.13 48.204Q320.756 49.04 320.53599999999994 49.59Q320.316 50.14 320.13999999999993 50.492ZM318.59999999999997 41.648 308.83199999999994 19.560000000000002H315.3879999999999L321.19599999999997 33.508H321.85599999999994Z M214.61999999999992 54.608000000000004V52.76H216.99599999999992V54.608000000000004ZM216.87599999999992 65.0V51.44Q216.87599999999992 50.312 217.36799999999994 49.46Q217.85999999999993 48.608000000000004 218.75999999999993 48.116Q219.6599999999999 47.623999999999995 220.85999999999993 47.623999999999995Q221.31599999999992 47.623999999999995 221.74799999999993 47.696Q222.17999999999992 47.768 222.58799999999994 47.912V49.903999999999996Q222.10799999999992 49.712 221.68799999999993 49.616Q221.26799999999992 49.519999999999996 220.90799999999993 49.519999999999996Q220.01999999999992 49.519999999999996 219.4679999999999 50.096Q218.9159999999999 50.672 218.9159999999999 51.656V65.0ZM218.79599999999994 54.608000000000004V52.76H222.05999999999992V54.608000000000004ZM229.8359999999999 65.384Q227.98799999999991 65.384 226.57199999999992 64.52Q225.15599999999992 63.656 224.35199999999992 62.18Q223.54799999999992 60.704 223.54799999999992 58.88Q223.54799999999992 57.056 224.35199999999992 55.58Q225.15599999999992 54.104 226.57199999999992 53.239999999999995Q227.98799999999991 52.376 229.8359999999999 52.376Q231.6839999999999 52.376 233.0999999999999 53.251999999999995Q234.5159999999999 54.128 235.3199999999999 55.604Q236.1239999999999 57.08 236.1239999999999 58.88Q236.1239999999999 60.704 235.3199999999999 62.18Q234.5159999999999 63.656 233.0999999999999 64.52Q231.6839999999999 65.384 229.8359999999999 65.384ZM229.8359999999999 63.536Q230.9399999999999 63.536 231.91199999999992 62.984Q232.8839999999999 62.432 233.48399999999992 61.388000000000005Q234.08399999999992 60.344 234.08399999999992 58.88Q234.08399999999992 57.416 233.48399999999992 56.372Q232.8839999999999 55.328 231.91199999999992 54.776Q230.9399999999999 54.224000000000004 229.8359999999999 54.224000000000004Q228.7319999999999 54.224000000000004 227.74799999999993 54.776Q226.76399999999992 55.328 226.16399999999993 56.372Q225.5639999999999 57.416 225.5639999999999 58.88Q225.5639999999999 60.344 226.16399999999993 61.388000000000005Q226.76399999999992 62.432 227.74799999999993 62.984Q228.7319999999999 63.536 229.8359999999999 63.536ZM238.4519999999999 65.0V52.76H240.3959999999999V54.728H240.4919999999999Q240.7319999999999 54.032 241.2959999999999 53.516Q241.8599999999999 53.0 242.59199999999993 52.7Q243.32399999999993 52.4 244.04399999999993 52.4Q244.59599999999992 52.4 244.9079999999999 52.459999999999994Q245.2199999999999 52.519999999999996 245.48399999999992 52.64V54.848Q245.0999999999999 54.656 244.6559999999999 54.56Q244.2119999999999 54.464 243.75599999999991 54.464Q242.8679999999999 54.464 242.1239999999999 54.968Q241.3799999999999 55.472 240.93599999999992 56.312Q240.4919999999999 57.152 240.4919999999999 58.16V65.0ZM253.3079999999999 65.0V47.816H259.0919999999999Q260.5319999999999 47.816 261.7559999999999 48.464Q262.9799999999999 49.112 263.7119999999999 50.251999999999995Q264.4439999999999 51.391999999999996 264.4439999999999 52.903999999999996Q264.4439999999999 54.391999999999996 263.7119999999999 55.544Q262.9799999999999 56.696 261.7559999999999 57.343999999999994Q260.5319999999999 57.992 259.0919999999999 57.992H254.38799999999992V56.048H259.13999999999993Q260.1479999999999 56.048 260.86799999999994 55.58Q261.5879999999999 55.112 261.9839999999999 54.391999999999996Q262.37999999999994 53.672 262.37999999999994 52.903999999999996Q262.37999999999994 52.135999999999996 261.9839999999999 51.416Q261.5879999999999 50.696 260.86799999999994 50.227999999999994Q260.1479999999999 49.76 259.13999999999993 49.76H255.34799999999993V65.0ZM266.67599999999993 65.0V52.76H268.71599999999995V65.0ZM267.6839999999999 50.504Q267.08399999999995 50.504 266.65199999999993 50.072Q266.2199999999999 49.64 266.2199999999999 49.04Q266.2199999999999 48.416 266.65199999999993 47.995999999999995Q267.08399999999995 47.576 267.6839999999999 47.576Q268.30799999999994 47.576 268.72799999999995 47.995999999999995Q269.1479999999999 48.416 269.1479999999999 49.04Q269.1479999999999 49.64 268.72799999999995 50.072Q268.30799999999994 50.504 267.6839999999999 50.504ZM270.34799999999996 65.0 275.24399999999997 57.968H275.4599999999999L278.93999999999994 52.76H281.34L276.53999999999996 59.504H276.39599999999996L272.72399999999993 65.0ZM270.44399999999996 52.76H272.74799999999993L276.53999999999996 58.208H276.63599999999997L281.412 65.0H279.03599999999994L275.388 59.576H275.21999999999997ZM288.4919999999999 65.384Q286.71599999999995 65.384 285.3359999999999 64.544Q283.9559999999999 63.704 283.17599999999993 62.239999999999995Q282.3959999999999 60.775999999999996 282.3959999999999 58.903999999999996Q282.3959999999999 57.152 283.12799999999993 55.664Q283.8599999999999 54.176 285.1919999999999 53.275999999999996Q286.52399999999994 52.376 288.3239999999999 52.376Q290.1479999999999 52.376 291.4559999999999 53.18Q292.76399999999995 53.984 293.472 55.400000000000006Q294.17999999999995 56.816 294.17999999999995 58.64Q294.17999999999995 58.808 294.16799999999995 58.976Q294.15599999999995 59.144 294.13199999999995 59.264H283.59599999999995V57.584H292.0199999999999Q291.9959999999999 57.08 291.7919999999999 56.492Q291.5879999999999 55.903999999999996 291.1439999999999 55.388Q290.69999999999993 54.872 290.01599999999996 54.548Q289.33199999999994 54.224000000000004 288.3239999999999 54.224000000000004Q287.1239999999999 54.224000000000004 286.24799999999993 54.836Q285.3719999999999 55.448 284.9039999999999 56.504000000000005Q284.4359999999999 57.56 284.4359999999999 58.903999999999996Q284.4359999999999 60.464 285.03599999999994 61.495999999999995Q285.6359999999999 62.528 286.58399999999995 63.032Q287.5319999999999 63.536 288.5639999999999 63.536Q289.9079999999999 63.536 290.7839999999999 62.900000000000006Q291.6599999999999 62.264 292.18799999999993 61.328L293.91599999999994 62.168Q293.1959999999999 63.56 291.8519999999999 64.47200000000001Q290.5079999999999 65.384 288.4919999999999 65.384ZM296.5079999999999 65.0V47.816H298.54799999999994V65.0Z" />
           </svg>
         </h1>
-        <p class="hero-tagline">
+        <p class="hero-tagline" data-i18n-html="index.tagline">
           Bypass Pixel’s charging limit<br class="mobile-break" /> once with a single tap.
         </p>
         <div class="store-actions">
-          <div class="store-slot">
+          <div class="store-slot store-slot-hover">
             <a class="store-badge" href="https://github.com/villena/topupbattery/releases"
               aria-label="Get it on GitHub">
               <img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png"
                 alt="Get it on GitHub" />
             </a>
+            <span class="store-note" data-i18n-html="index.githubNote">...inspect every<br />single line</span>
           </div>
-          <div class="store-slot">
-            <span class="store-badge is-disabled" aria-disabled="true">
-              <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
-                alt="Get it on Google Play (Coming soon)" />
-            </span>
-            <span class="coming-soon">Coming soon</span>
-          </div>
-          <div class="store-slot">
-            <span class="store-badge is-disabled" aria-disabled="true">
-              <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid (Coming soon)" />
-            </span>
-            <span class="coming-soon">Coming soon</span>
-          </div>
-          <div class="store-slot">
+          <div class="store-slot store-slot-hover">
             <a class="store-badge"
               href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/villena/topupbattery"
               aria-label="Get it on Obtainium">
               <img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png"
                 alt="Get it on Obtainium" />
             </a>
+            <span class="store-note" data-i18n-html="index.obtainiumNote">...who even<br />uses this?</span>
           </div>
+          <button type="button" class="store-slot store-slot-note" id="fdroidBadgeBtn" aria-expanded="false"
+            aria-label="Get it on F-Droid (Coming soon)">
+            <span class="store-badge is-disabled" aria-hidden="true">
+              <img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid (Coming soon)" />
+            </span>
+            <span class="coming-soon" data-i18n="index.comingSoon">Coming soon</span>
+            <span class="store-note" data-i18n-html="index.fdroidNote">...pure FOSS<br />takes patience</span>
+          </button>
+          <button type="button" class="store-slot store-slot-note" id="playBadgeBtn" aria-expanded="false"
+            aria-label="Get it on Google Play (Coming soon)">
+            <span class="store-badge is-disabled" aria-hidden="true">
+              <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+                alt="Get it on Google Play (Coming soon)" />
+            </span>
+            <span class="coming-soon" data-i18n="index.comingSoon">Coming soon</span>
+            <span class="store-note" data-i18n-html="index.playNote">...or whenever<br />Google approves it</span>
+          </button>
         </div>
       </div>
 
@@ -960,26 +116,26 @@
                 stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
             </g>
           </svg>
-          <p class="stage-text">
+          <p class="stage-text" data-i18n-html="index.stageText">
             <strong>100% when you need it.</strong>
             Back to 80% automatically in 24h.
           </p>
         </div>
         <p class="hero-meta">
-          <span>Android 15+</span>
+          <span data-i18n="index.meta.android">Android 15+</span>
           <span aria-hidden="true">&middot;</span>
-          <span>No Root</span>
+          <span data-i18n="index.meta.noRoot">No Root</span>
           <span aria-hidden="true">&middot;</span>
-          <span>100% Offline</span>
+          <span data-i18n="index.meta.offline">100% Offline</span>
           <span aria-hidden="true">&middot;</span>
-          <span>Quick Settings Tile</span>
+          <span data-i18n="index.meta.tile">Quick Settings Tile</span>
         </p>
       </div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">How it works</h2>
+        <h2 class="section-title" data-i18n="index.how.title">How it works</h2>
       </div>
       <div class="steps">
         <article class="step-card">
@@ -987,8 +143,8 @@
             <span class="step-num-bg">1</span>
           </div>
           <div class="step-body">
-            <h3>Grant once</h3>
-            <p>Use Shizuku or ADB (no root needed) to grant <code>WRITE_SECURE_SETTINGS</code>.</p>
+            <h3 data-i18n="index.how.s1.title">Grant once</h3>
+            <p data-i18n-html="index.how.s1.desc">Use Shizuku or ADB (no root needed) to grant <code>WRITE_SECURE_SETTINGS</code>.</p>
           </div>
         </article>
         <article class="step-card">
@@ -996,8 +152,8 @@
             <span class="step-num-bg">2</span>
           </div>
           <div class="step-body">
-            <h3>Tap for 100%</h3>
-            <p>Use the app or Quick Settings tile to lift the 80% cap for 24 hours.</p>
+            <h3 data-i18n="index.how.s2.title">Tap for 100%</h3>
+            <p data-i18n="index.how.s2.desc">Use the app or Quick Settings tile to lift the 80% cap for 24 hours.</p>
           </div>
         </article>
         <article class="step-card">
@@ -1005,68 +161,81 @@
             <span class="step-num-bg">3</span>
           </div>
           <div class="step-body">
-            <h3>Auto-restores</h3>
-            <p>After 24 hours—or on cancel—your Pixel returns to 80% automatically.</p>
+            <h3 data-i18n="index.how.s3.title">Auto-restores</h3>
+            <p data-i18n="index.how.s3.desc">After 24 hours (once unplugged)—or on cancel—your Pixel returns to 80% automatically.</p>
           </div>
         </article>
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-head">
-        <h2 class="section-title">Screenshots</h2>
+    <section class="section" id="screensSection">
+      <div class="section-head section-head-tooltip">
+        <h2 class="section-title" id="screensTitle" data-i18n="index.screens.title">What it looks like</h2>
+        <span class="inline-scroll-tooltip" id="screensTooltip" data-i18n="index.screens.spoiler">(spoiler: eye candy)</span>
       </div>
-      <div class="screenshots-grid">
+      <div class="screenshots-wrap">
+        <button type="button" class="screens-arrow prev is-hidden" id="screensPrev" aria-label="Previous">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+        <div class="screenshots-grid" id="screenshotsTrack">
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <rect x="6" y="2" width="12" height="20" rx="2.5" />
-              <line x1="11" y1="18" x2="13" y2="18" />
-            </svg>
-            <span>1080 &times; 2400</span>
+            <img src="assets/webp/main-limit80-en-light.webp" data-screen-base="main-limit80" data-has-theme="true"
+              alt="80% Limit Active" loading="lazy" />
           </div>
-          <figcaption class="screenshot-caption">80% Limit Active</figcaption>
+          <figcaption class="screenshot-caption" data-i18n="index.screens.c1">80% Limit Active</figcaption>
         </figure>
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <rect x="6" y="2" width="12" height="20" rx="2.5" />
-              <line x1="11" y1="18" x2="13" y2="18" />
-            </svg>
-            <span>1080 &times; 2400</span>
+            <img src="assets/webp/main-topup-en-light.webp" data-screen-base="main-topup" data-has-theme="true"
+              alt="100% Top-Up Active" loading="lazy" />
           </div>
-          <figcaption class="screenshot-caption">100% Top-Up Active</figcaption>
+          <figcaption class="screenshot-caption" data-i18n="index.screens.c2">100% Top-Up Active</figcaption>
         </figure>
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <rect x="6" y="2" width="12" height="20" rx="2.5" />
-              <line x1="11" y1="18" x2="13" y2="18" />
-            </svg>
-            <span>1080 &times; 2400</span>
+            <img src="assets/webp/settings-en-light.webp" data-screen-base="settings" data-has-theme="true"
+              alt="Charging Optimization" loading="lazy" />
           </div>
-          <figcaption class="screenshot-caption">Quick Settings Tile</figcaption>
+          <figcaption class="screenshot-caption" data-i18n="index.screens.c5">Charging Optimization</figcaption>
         </figure>
         <figure class="screenshot-slot">
           <div class="screenshot-frame">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-              stroke-linejoin="round" aria-hidden="true">
-              <rect x="6" y="2" width="12" height="20" rx="2.5" />
-              <line x1="11" y1="18" x2="13" y2="18" />
-            </svg>
-            <span>1080 &times; 2400</span>
+            <img src="assets/webp/tile-en-light.webp" data-screen-base="tile" data-has-theme="true"
+              alt="Quick Settings Tile" loading="lazy" />
           </div>
-          <figcaption class="screenshot-caption">Countdown Notification</figcaption>
+          <figcaption class="screenshot-caption" data-i18n="index.screens.c3">Quick Settings Tile</figcaption>
+        </figure>
+        <figure class="screenshot-slot">
+          <div class="screenshot-frame">
+            <img src="assets/webp/notification-en-light.webp" data-screen-base="notification" data-has-theme="true"
+              alt="Countdown Notification" loading="lazy" />
+          </div>
+          <figcaption class="screenshot-caption" data-i18n="index.screens.c4">Countdown Notification</figcaption>
+        </figure>
+        <figure class="screenshot-slot">
+          <div class="screenshot-frame">
+            <img src="assets/webp/main-topup-en-split.webp" data-screen-base="main-topup" data-fixed-theme="split"
+              alt="Light &amp; Dark Theme" loading="lazy" />
+          </div>
+          <figcaption class="screenshot-caption" data-i18n="index.screens.c6">Light &amp; Dark Theme</figcaption>
         </figure>
       </div>
+      <button type="button" class="screens-arrow next" id="screensNext" aria-label="Next">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+    </div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">Built for Pixel</h2>
+        <h2 class="section-title" data-i18n="index.features.title">Built for Pixel</h2>
       </div>
       <div class="features-grid">
         <article class="step-card">
@@ -1077,8 +246,8 @@
             </svg>
           </div>
           <div class="step-body">
-            <h3>Quick Settings Tile</h3>
-            <p>One tap from the notification shade.</p>
+            <h3 data-i18n="index.features.f1.title">Quick Tile</h3>
+            <p data-i18n="index.features.f1.desc">One tap from the notification shade.</p>
           </div>
         </article>
         <article class="step-card">
@@ -1092,11 +261,11 @@
             </svg>
           </div>
           <div class="step-body">
-            <h3>Live Countdown</h3>
-            <p>Notification timer with instant cancel.</p>
+            <h3 data-i18n="index.features.f2.title">Live Countdown</h3>
+            <p data-i18n="index.features.f2.desc">Notification timer with instant cancel.</p>
           </div>
         </article>
-        <article class="step-card">
+        <article class="step-card has-tooltip" tabindex="0">
           <div class="step-num-col" aria-hidden="true">
             <svg class="feature-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
               stroke-linecap="round" stroke-linejoin="round">
@@ -1105,9 +274,10 @@
             </svg>
           </div>
           <div class="step-body">
-            <h3>Zero Tracking</h3>
-            <p>No internet permission. Pure local state.</p>
+            <h3 data-i18n="index.features.f3.title">Zero Tracking</h3>
+            <p data-i18n="index.features.f3.desc">No internet permission. Pure local state.</p>
           </div>
+          <span class="card-tooltip" role="tooltip" data-i18n="index.features.f3.tooltip">I literally couldn't spy on you if I tried.</span>
         </article>
         <article class="step-card">
           <div class="step-num-col" aria-hidden="true">
@@ -1120,8 +290,8 @@
             </svg>
           </div>
           <div class="step-body">
-            <h3>EN / ES Ready</h3>
-            <p>Per-app language support on Android 13+.</p>
+            <h3 data-i18n="index.features.f4.title">EN / ES Ready</h3>
+            <p data-i18n="index.features.f4.desc">Per-app language support on Android 13+.</p>
           </div>
         </article>
       </div>
@@ -1129,8 +299,8 @@
 
     <section id="setup" class="section">
       <div class="card">
-        <h2 class="section-title" style="margin-bottom: 8px;">One-time setup</h2>
-        <p style="color: var(--text-muted); font-size: 0.92rem;">
+        <h2 class="section-title" style="margin-bottom: 8px;" data-i18n-html="index.setup.title">One-<em>pain</em> setup</h2>
+        <p style="color: var(--text-muted); font-size: 0.92rem;" data-i18n-html="index.setup.desc">
           Use <strong>Shizuku</strong> directly on your Pixel, or run this ADB command once from your computer:
         </p>
         <div class="code-row">
@@ -1138,45 +308,44 @@
             <code
               id="adbCmd">adb shell pm grant io.github.villena.topupbattery android.permission.WRITE_SECURE_SETTINGS</code>
           </div>
-          <button class="copy-btn" id="copyBtn">Copy</button>
+          <button class="copy-btn" id="copyBtn" data-i18n="index.setup.copy">Copy</button>
         </div>
       </div>
     </section>
 
     <section id="faq" class="section">
       <div class="section-head">
-        <h2 class="section-title">FAQ</h2>
+        <h2 class="section-title" data-i18n="index.faq.title">Frequently asked... whatever</h2>
       </div>
       <div class="faq-list">
         <details class="faq-item">
-          <summary>Why do I need TopUp Battery?</summary>
+          <summary data-i18n="index.faq.q1">Why not just toggle it in Android Settings?</summary>
           <div class="faq-answer">
-            <p>Pixel’s 80% charging limit is great for daily battery health, but if you turn it off in Android Settings
-              before a trip or long day, it stays off until you remember to switch it back. TopUp Battery lets you
+            <p data-i18n="index.faq.a1">You totally can. Until you forget to turn it back on for three weeks. TopUp Battery lets you
               charge to 100% for 24 hours with a single tap and automatically restores your 80% limit afterward.</p>
           </div>
         </details>
         <details class="faq-item">
-          <summary>Do I need root, and what is Shizuku?</summary>
+          <summary data-i18n="index.faq.q2">Do I need root, and what is Shizuku?</summary>
           <div class="faq-answer">
-            <p>No root is required. TopUp Battery only needs <code>WRITE_SECURE_SETTINGS</code>, which you grant once
+            <p data-i18n-html="index.faq.a2">No root is required. TopUp Battery only needs <code>WRITE_SECURE_SETTINGS</code>, which you grant once
               via ADB or <strong>Shizuku</strong>—a trusted, open-source tool that uses Android’s built-in Wireless
               debugging to grant the permission directly on your phone. Once granted, you can stop or uninstall Shizuku.
             </p>
           </div>
         </details>
         <details class="faq-item">
-          <summary>Why does the app show "80% limit disabled"?</summary>
+          <summary data-i18n="index.faq.q3">Why does the app show "80% limit disabled"?</summary>
           <div class="faq-answer">
-            <p>TopUp (24h) only activates when <strong>Limit to 80%</strong> is enabled. Tap <strong>Open charging
+            <p data-i18n-html="index.faq.a3">TopUp (24h) only activates when <strong>Limit to 80%</strong> is enabled. Tap <strong>Open charging
                 optimization</strong> (or the <strong>Charging optimization</strong> card) to turn on <strong>Limit to
                 80%</strong> directly in TopUp Battery’s built-in Charging optimization screen.</p>
           </div>
         </details>
         <details class="faq-item">
-          <summary>What if I change battery settings manually or Android updates?</summary>
+          <summary data-i18n="index.faq.q4">What if I change battery settings manually or Android updates?</summary>
           <div class="faq-answer">
-            <p>Manage your charging optimization from TopUp Battery’s built-in Charging optimization screen so the app
+            <p data-i18n-html="index.faq.a4">Manage your charging optimization from TopUp Battery’s built-in Charging optimization screen so the app
               always stays in sync—Android restricts third-party apps from reading manual changes made in System
               Settings unless Shizuku is running. Note that because the app relies on internal system settings
               (<code>charge_optimization_mode</code>), a future Android update from Google could alter or restrict that
@@ -1184,11 +353,12 @@
           </div>
         </details>
         <details class="faq-item">
-          <summary>Is it free and does it collect any data?</summary>
+          <summary data-i18n="index.faq.q5">What's the catch? Do you steal my data?</summary>
           <div class="faq-answer">
-            <p>Yes, it is completely free and open-source with no ads or in-app purchases. It does not request the
-              <code>INTERNET</code> permission, includes no tracking, and keeps all state strictly on your device. See
-              the <a href="privacy.html" style="color: var(--text); font-weight: 500;">Privacy Policy</a> for details.
+            <p data-i18n-html="index.faq.a5">No catch, and no data stolen. TopUp Battery is completely free and open-source, with no ads or in-app
+              purchases. It doesn't even request the <code>INTERNET</code> permission, includes no tracking, and keeps
+              everything strictly on your device. See the
+              <a href="privacy.html" style="color: var(--text); font-weight: 500;">Privacy Policy</a> for details.
             </p>
           </div>
         </details>
@@ -1198,9 +368,9 @@
     <section id="support" class="section">
       <div class="support-card">
         <div class="support-copy">
-          <h2>Like the app? Top up the dev.</h2>
-          <p>Made for fun, kept free, and powered by questionable amounts of coffee. If you find it useful, any donation
-            is greatly appreciated.</p>
+          <h2 data-i18n="index.support.title">Like the app? Top up the dev.</h2>
+          <p data-i18n="index.support.desc">Made for fun, kept free, and powered by questionable amounts of coffee. If you find it useful, any donation
+            is greatly appreciated.*</p>
         </div>
         <div class="support-actions">
           <a class="support-img-btn" href="https://www.buymeacoffee.com/usuario" target="_blank" rel="noopener">
@@ -1211,33 +381,263 @@
               <path
                 d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z" />
             </svg>
-            <span>Top up via PayPal</span>
+            <span data-i18n="index.support.paypal">Top up via PayPal</span>
           </a>
         </div>
+        <p class="support-note" data-i18n="index.support.note">* No pressure, the app works the exact same way if you keep your money.</p>
       </div>
     </section>
 
     <footer>
+      <p style="margin-bottom: 10px; font-weight: 600;" data-i18n="footer.boring">The boring stuff</p>
       <nav>
-        <a href="docs.html">Documentation</a>
-        <a href="https://github.com/villena/topupbattery">GitHub</a>
-        <a href="privacy.html">Privacy Policy</a>
-        <a href="license.html">License</a>
-        <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer">Contact</a>
+        <a href="docs.html" data-i18n="nav.docs">Documentation</a>
+        <a href="https://github.com/villena/topupbattery" data-i18n="nav.github">GitHub</a>
+        <a href="privacy.html" data-i18n="nav.privacy">Privacy Policy</a>
+        <a href="license.html" data-i18n="nav.license">License</a>
+        <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer" data-i18n="nav.contact">Contact</a>
       </nav>
-      <p>TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
-      <p style="margin-top: 6px; font-size: 0.78rem;">Developed by <strong>Victor Villena</strong></p>
+      <p data-i18n="footer.disclaimer">TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
+      <p style="margin-top: 6px; font-size: 0.78rem;" data-i18n-html="footer.developed">Made by <strong>Victor Villena</strong> (mostly)</p>
     </footer>
   </main>
 
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
+    <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6" />
+      </svg>
+    </button>
+    <img class="lightbox-img" id="lightboxImg" src="" alt="" />
+    <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round" aria-hidden="true">
+        <polyline points="9 18 15 12 9 6" />
+      </svg>
+    </button>
+    <p class="lightbox-caption" id="lightboxCaption"></p>
+  </div>
+
   <script>
     const copyBtn = document.getElementById('copyBtn');
-    const adbCmd = document.getElementById('adbCmd').textContent;
+    const adbCmd = document.getElementById('adbCmd').textContent.trim();
+    let copyTimer = null;
+
+    const showCopiedFeedback = () => {
+      copyBtn.textContent = copyBtn.dataset.copiedText || 'Done!';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => {
+        copyBtn.textContent = copyBtn.dataset.copyText || 'Copy';
+      }, 1500);
+    };
+
+    const fallbackCopy = (text) => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) showCopiedFeedback();
+    };
+
     copyBtn.addEventListener('click', () => {
-      navigator.clipboard?.writeText(adbCmd).then(() => {
-        copyBtn.textContent = 'Copied!';
-        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(adbCmd).then(showCopiedFeedback).catch(() => fallbackCopy(adbCmd));
+      } else {
+        fallbackCopy(adbCmd);
+      }
+    });
+
+    const storeNoteBtns = Array.from(document.querySelectorAll('.store-slot-note'));
+    let storeNoteTimer = null;
+
+    const closeAllStoreNotes = (exceptBtn = null) => {
+      storeNoteBtns.forEach((btn) => {
+        if (btn !== exceptBtn) {
+          btn.classList.remove('is-note-open');
+          btn.setAttribute('aria-expanded', 'false');
+        }
       });
+    };
+
+    storeNoteBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !btn.classList.contains('is-note-open');
+        closeAllStoreNotes(willOpen ? btn : null);
+        btn.classList.toggle('is-note-open', willOpen);
+        btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        clearTimeout(storeNoteTimer);
+        if (willOpen) {
+          storeNoteTimer = setTimeout(() => closeAllStoreNotes(null), 3200);
+        }
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!storeNoteBtns.some((btn) => btn.contains(e.target))) {
+        clearTimeout(storeNoteTimer);
+        closeAllStoreNotes(null);
+      }
+    });
+
+    const screensTitle = document.getElementById('screensTitle');
+    const screensTooltip = document.getElementById('screensTooltip');
+    if (screensTitle && screensTooltip) {
+      let ticking = false;
+      const updateScreensTooltip = () => {
+        ticking = false;
+        const rect = screensTitle.getBoundingClientRect();
+        const inTopQuarter = window.scrollY > 0 && rect.top >= 0 && rect.top <= window.innerHeight * 0.25;
+        screensTooltip.classList.toggle('is-visible', inTopQuarter);
+      };
+      const onScroll = () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateScreensTooltip);
+        }
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      updateScreensTooltip();
+    }
+
+    const screenImgs = document.querySelectorAll('img[data-screen-base]');
+    const themeQuery = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)');
+    const syncScreenshots = () => {
+      const lang = document.documentElement.lang === 'es' ? 'es' : 'en';
+      const attrTheme = document.documentElement.getAttribute('data-theme');
+      const theme = (attrTheme === 'light' || attrTheme === 'dark')
+        ? attrTheme
+        : (themeQuery && themeQuery.matches ? 'dark' : 'light');
+      screenImgs.forEach((img) => {
+        const base = img.dataset.screenBase;
+        const fixedTheme = img.dataset.fixedTheme;
+        const hasTheme = img.dataset.hasTheme === 'true';
+        const themeSuffix = fixedTheme ? '-' + fixedTheme : (hasTheme ? '-' + theme : '');
+        const nextSrc = 'assets/webp/' + base + '-' + lang + themeSuffix + '.webp';
+        if (img.getAttribute('src') !== nextSrc) {
+          img.setAttribute('src', nextSrc);
+        }
+      });
+    };
+    if (screenImgs.length) {
+      syncScreenshots();
+      new MutationObserver(syncScreenshots).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['lang', 'data-theme']
+      });
+      if (themeQuery && themeQuery.addEventListener) {
+        themeQuery.addEventListener('change', syncScreenshots);
+      }
+    }
+
+    const screensTrack = document.getElementById('screenshotsTrack');
+    const screensPrev = document.getElementById('screensPrev');
+    const screensNext = document.getElementById('screensNext');
+    if (screensTrack && screensPrev && screensNext) {
+      const syncTrackArrows = () => {
+        const atStart = screensTrack.scrollLeft <= 4;
+        const atEnd = screensTrack.scrollLeft + screensTrack.clientWidth >= screensTrack.scrollWidth - 4;
+        screensPrev.classList.toggle('is-hidden', atStart);
+        screensNext.classList.toggle('is-hidden', atEnd);
+      };
+      screensPrev.addEventListener('click', () => {
+        screensTrack.scrollBy({ left: -240, behavior: 'smooth' });
+      });
+      screensNext.addEventListener('click', () => {
+        screensTrack.scrollBy({ left: 240, behavior: 'smooth' });
+      });
+      screensTrack.addEventListener('scroll', syncTrackArrows, { passive: true });
+      window.addEventListener('resize', syncTrackArrows, { passive: true });
+      syncTrackArrows();
+    }
+
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+    const screenSlots = Array.from(document.querySelectorAll('.screenshot-slot'));
+    let currentScreenIdx = 0;
+    let lightboxSwitchTimer = null;
+
+    const applyLightboxContent = (slot) => {
+      const img = slot.querySelector('img');
+      const cap = slot.querySelector('.screenshot-caption');
+      if (!img) return;
+      lightboxImg.src = img.currentSrc || img.getAttribute('src');
+      lightboxImg.alt = cap ? cap.textContent : img.alt;
+      lightboxCaption.textContent = cap ? cap.textContent : '';
+    };
+
+    const showLightboxAt = (index, direction = 0) => {
+      if (!screenSlots.length) return;
+      currentScreenIdx = (index + screenSlots.length) % screenSlots.length;
+      const slot = screenSlots[currentScreenIdx];
+      const wasOpen = lightbox.classList.contains('is-open');
+
+      if (!wasOpen || direction === 0) {
+        applyLightboxContent(slot);
+        lightbox.classList.add('is-open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        return;
+      }
+
+      clearTimeout(lightboxSwitchTimer);
+      lightboxImg.classList.remove('is-switching-next', 'is-switching-prev');
+      lightboxImg.classList.add(direction > 0 ? 'is-switching-next' : 'is-switching-prev');
+      lightboxCaption.classList.add('is-switching');
+
+      lightboxSwitchTimer = setTimeout(() => {
+        applyLightboxContent(slot);
+        requestAnimationFrame(() => {
+          lightboxImg.classList.remove('is-switching-next', 'is-switching-prev');
+          lightboxCaption.classList.remove('is-switching');
+        });
+      }, 130);
+    };
+
+    const closeLightbox = () => {
+      clearTimeout(lightboxSwitchTimer);
+      lightboxImg.classList.remove('is-switching-next', 'is-switching-prev');
+      lightboxCaption.classList.remove('is-switching');
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+    };
+
+    screenSlots.forEach((slot, idx) => {
+      slot.addEventListener('click', () => showLightboxAt(idx, 0));
+    });
+
+    lightboxPrev.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showLightboxAt(currentScreenIdx - 1, -1);
+    });
+
+    lightboxNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showLightboxAt(currentScreenIdx + 1, 1);
+    });
+
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox || e.target === lightboxClose) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('is-open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') showLightboxAt(currentScreenIdx - 1, -1);
+      else if (e.key === 'ArrowRight') showLightboxAt(currentScreenIdx + 1, 1);
     });
 
     document.querySelectorAll('details.faq-item').forEach((details) => {
@@ -1259,7 +659,8 @@
       });
     });
   </script>
-  <script src="nav.js" defer></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/i18n.js" defer></script>
 </body>
 
 </html>

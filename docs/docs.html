@@ -4,148 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Documentation · TopUp Battery for Pixel</title>
-  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;700&display=swap" rel="stylesheet" />
-  <script>try{var t=localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <script>try{var p=new URLSearchParams(location.search).get('theme'),t=(p==='light'||p==='dark')?p:localStorage.getItem('topup-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="css/styles.css" />
   <style>
-    :root {
-      --bg: #f6f8fa;
-      --surface: #ffffff;
-      --surface-alt: #eef2f6;
-      --text: #111827;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --accent: #16a34a;
-      --code-bg: #0f172a;
-      --code-text: #e2e8f0;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) {
-        --bg: #0b1116;
-        --surface: #121a21;
-        --surface-alt: #18232c;
-        --text: #f1f5f9;
-        --text-muted: #94a3b8;
-        --border: #22303c;
-        --accent: #3ee67a;
-        --code-bg: #090d10;
-        --code-text: #e2e8f0;
-      }
-    }
-
-    :root[data-theme="dark"] {
-      --bg: #0b1116;
-      --surface: #121a21;
-      --surface-alt: #18232c;
-      --text: #f1f5f9;
-      --text-muted: #94a3b8;
-      --border: #22303c;
-      --accent: #3ee67a;
-      --code-bg: #090d10;
-      --code-text: #e2e8f0;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .topbar {
-      position: relative;
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 18px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .topbar-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: var(--text);
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-
-    .topbar-brand img {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-    }
-
-    .topbar-sub {
-      font-weight: 300;
-      color: var(--text-muted);
-    }
-
-    .topbar-nav {
-      display: flex;
-      gap: 18px;
-      font-size: 0.9rem;
-    }
-
-    .topbar-nav a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    .topbar-nav a:hover,
-    .topbar-nav a.active { color: var(--text); }
-
-    .nav-toggle {
-      display: none;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: none;
-      background: var(--surface);
-      color: var(--text);
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    @media (max-width: 680px) {
-      .nav-toggle { display: inline-flex; }
-      .topbar-nav {
-        display: none;
-        position: absolute;
-        top: calc(100% - 4px);
-        left: 20px;
-        right: 20px;
-        flex-direction: column;
-        align-items: stretch;
-        gap: 4px;
-        padding: 10px;
-        background: var(--surface);
-        border-radius: 16px;
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.18);
-        z-index: 40;
-      }
-      .topbar-nav.is-open { display: flex; }
-      .topbar-nav a {
-        padding: 10px 14px;
-        border-radius: 10px;
-      }
-      .topbar-nav a:hover { background: var(--surface-alt); }
-    }
-
     .layout {
       max-width: 960px;
       margin: 0 auto;
@@ -286,29 +151,7 @@
 
     footer {
       max-width: 960px;
-      margin: 0 auto 36px;
-      padding: 20px;
-      border-top: 1px solid var(--border);
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.84rem;
     }
-
-    footer nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 18px;
-      margin-bottom: 10px;
-    }
-
-    footer a {
-      color: var(--text);
-      text-decoration: none;
-      font-weight: 500;
-    }
-
-    footer a:hover { text-decoration: underline; }
 
     @media (max-width: 900px) {
       .layout {
@@ -339,10 +182,10 @@
     }
   </style>
 </head>
-<body>
+<body data-i18n-title="title.docs">
   <header class="topbar">
     <a class="topbar-brand" href="index.html">
-      <img src="icon.svg" alt="TopUp Battery" />
+      <img src="assets/icon.svg" alt="TopUp Battery" />
       <span>TopUp Battery <span class="topbar-sub">for Pixel</span></span>
     </a>
     <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
@@ -350,35 +193,35 @@
       <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
     </button>
     <nav class="topbar-nav">
-      <a href="index.html">Home</a>
-      <a href="guide.html">User Guide</a>
-      <a class="active" href="docs.html">Documentation</a>
-      <a href="https://github.com/villena/topupbattery">GitHub</a>
-      <a href="index.html#faq">FAQ</a>
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="guide.html" data-i18n="nav.guide">User Guide</a>
+      <a class="active" href="docs.html" data-i18n="nav.docs">Documentation</a>
+      <a href="https://github.com/villena/topupbattery" data-i18n="nav.github">GitHub</a>
+      <a href="index.html#faq" data-i18n="nav.faq">FAQ</a>
     </nav>
   </header>
 
   <div class="layout">
     <aside class="toc">
-      <h2>Contents</h2>
+      <h2 data-i18n="docs.toc.title">Contents</h2>
       <div class="toc-links">
-        <a href="#overview">Overview</a>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#setup">Setup &amp; Permissions</a>
-        <a href="#features">Features</a>
-        <a href="#troubleshooting">Troubleshooting</a>
+        <a href="#overview" data-i18n="docs.toc.overview">Overview</a>
+        <a href="#how-it-works" data-i18n="docs.toc.how">How It Works</a>
+        <a href="#setup" data-i18n="docs.toc.setup">Setup &amp; Permissions</a>
+        <a href="#features" data-i18n="docs.toc.features">Features</a>
+        <a href="#troubleshooting" data-i18n="docs.toc.troubleshooting">Troubleshooting</a>
       </div>
     </aside>
 
     <article class="doc-card">
-      <h1>Documentation</h1>
-      <p class="lead">
+      <h1 data-i18n="docs.h1">Documentation</h1>
+      <p class="lead" data-i18n-html="docs.lead">
         Technical and user guide for <strong>TopUp Battery for Pixel</strong> (Android 15+).
       </p>
 
       <section id="overview" style="border-top: 0; padding-top: 0; margin-top: 0;">
-        <h2>Overview</h2>
-        <p>
+        <h2 data-i18n="docs.overview.title">Overview</h2>
+        <p data-i18n-html="docs.overview.p">
           Google Pixel phones running Android 15+ include a native <strong>Limit to 80%</strong> charging optimization
           mode to reduce long-term battery wear. TopUp Battery provides a one-tap way to temporarily lift that limit
           to <strong>100% for 24 hours</strong> and automatically restore your previous setting afterward.
@@ -386,102 +229,104 @@
       </section>
 
       <section id="how-it-works">
-        <h2>How It Works</h2>
-        <p>The app reads and updates two native Android <code>Settings.Secure</code> keys:</p>
+        <h2 data-i18n="docs.how.title">How It Works</h2>
+        <p data-i18n-html="docs.how.p">The app reads and updates two native Android <code>Settings.Secure</code> keys:</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Key</th>
-                <th>Values</th>
-                <th>Meaning</th>
+                <th data-i18n="docs.how.thKey">Key</th>
+                <th data-i18n="docs.how.thVal">Values</th>
+                <th data-i18n="docs.how.thMean">Meaning</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code>charge_optimization_mode</code></td>
                 <td><code>1</code> / <code>0</code></td>
-                <td><code>1</code> = 80% limit active; <code>0</code> = disabled.</td>
+                <td data-i18n-html="docs.how.row1Mean"><code>1</code> = 80% limit active; <code>0</code> = disabled.</td>
               </tr>
               <tr>
                 <td><code>adaptive_charging_enabled</code></td>
                 <td><code>1</code> / <code>0</code></td>
-                <td>Controls Adaptive Charging when the 80% limit is off.</td>
+                <td data-i18n="docs.how.row2Mean">Controls Adaptive Charging when the 80% limit is off.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3>24-Hour Auto-Restore &amp; Safeguards</h3>
+        <h3 data-i18n="docs.how.sub">24-Hour Auto-Restore &amp; Safeguards</h3>
         <ul>
-          <li><strong>Deadline scheduling:</strong> Starting TopUp (24h) enqueues a unique <code>WorkManager</code> job (<code>ResetChargeLimitWorker</code>) delayed by 24 hours to restore your previous values.</li>
-          <li><strong>In-app sync &amp; manual change detection:</strong> Use TopUp Battery's built-in <strong>Charging optimization</strong> screen (the <strong>Charging optimization</strong> card) so your state stays in sync without needing Shizuku running. When Shizuku is active (or on compatible builds), a <code>ContentObserver</code> and <code>JobScheduler</code> trigger (<code>SettingsChangeJobService</code>) also detect manual changes made in Android System Settings, cancel the timer, and alert you.</li>
+          <li data-i18n-html="docs.how.li1"><strong>Deadline scheduling:</strong> Starting TopUp enqueues a unique <code>WorkManager</code> job (<code>ResetChargeLimitWorker</code>) delayed by 24 hours to restore your previous values. If the device is charging when it expires, TopUp waits until the charger is disconnected (via <code>PowerDisconnectedReceiver</code> and a periodic fallback check) before restoring the 80% limit and showing a completion notification.</li>
+          <li data-i18n-html="docs.how.li2"><strong>In-app sync &amp; manual change detection:</strong> Use TopUp Battery's built-in <strong>Charging optimization</strong> screen (the <strong>Charging optimization</strong> card) so your state stays in sync without needing Shizuku running. When Shizuku is active (or on compatible builds), a <code>ContentObserver</code> and <code>JobScheduler</code> trigger (<code>SettingsChangeJobService</code>) also detect manual changes made in Android System Settings, cancel the timer, and alert you.</li>
         </ul>
       </section>
 
       <section id="setup">
-        <h2>Setup &amp; Permissions</h2>
-        <p>
+        <h2 data-i18n="docs.setup.title">Setup &amp; Permissions</h2>
+        <p data-i18n-html="docs.setup.p1">
           Modifying <code>Settings.Secure</code> requires <code>android.permission.WRITE_SECURE_SETTINGS</code>.
           Android does not allow normal apps to request this permission via a runtime dialog, so it must be granted once:
         </p>
 
-        <h3>Option 1: Shizuku (No PC)</h3>
+        <h3 data-i18n="docs.setup.opt1">Option 1: Shizuku (No PC)</h3>
         <ol>
-          <li>Install and start <strong>Shizuku</strong> on your Pixel.</li>
-          <li>Open TopUp Battery, accept the welcome notice, and tap <strong>Grant with Shizuku</strong>.</li>
-          <li>Once granted, Shizuku does not need to stay running for daily use—only if you want TopUp Battery to read manual battery changes made in Android System Settings.</li>
+          <li data-i18n-html="docs.setup.opt1.li1">Install and start <strong>Shizuku</strong> on your Pixel.</li>
+          <li data-i18n-html="docs.setup.opt1.li2">Open TopUp Battery, accept the welcome notice, and tap <strong>Grant with Shizuku</strong>.</li>
+          <li data-i18n="docs.setup.opt1.li3">Once granted, Shizuku does not need to stay running for daily use—only if you want TopUp Battery to read manual battery changes made in Android System Settings.</li>
         </ol>
 
-        <h3>Option 2: ADB (From PC)</h3>
+        <h3 data-i18n="docs.setup.opt2">Option 2: ADB (From PC)</h3>
         <ol>
-          <li>Enable <strong>USB debugging</strong> or <strong>Wireless debugging</strong> in Developer options.</li>
-          <li>Run:</li>
+          <li data-i18n-html="docs.setup.opt2.li1">Enable <strong>USB debugging</strong> or <strong>Wireless debugging</strong> in Developer options.</li>
+          <li data-i18n="docs.setup.opt2.li2">Run:</li>
         </ol>
         <pre><code>adb shell pm grant io.github.villena.topupbattery android.permission.WRITE_SECURE_SETTINGS</code></pre>
 
-        <p>To revoke the permission at any time:</p>
+        <p data-i18n="docs.setup.revoke">To revoke the permission at any time:</p>
         <pre><code>adb shell pm revoke io.github.villena.topupbattery android.permission.WRITE_SECURE_SETTINGS</code></pre>
 
-        <h3>Optional Permissions</h3>
+        <h3 data-i18n="docs.setup.optTitle">Optional Permissions</h3>
         <ul>
-          <li><code>POST_NOTIFICATIONS</code>: Shows the 24-hour countdown notification with a <strong>Stop TopUp</strong> action and alerts on external setting changes.</li>
+          <li data-i18n-html="docs.setup.optLi"><code>POST_NOTIFICATIONS</code>: Shows the 24-hour countdown notification with a <strong>Stop TopUp</strong> action, notifies when the 80% limit is restored, and alerts on external setting changes.</li>
         </ul>
       </section>
 
       <section id="features">
-        <h2>Features</h2>
+        <h2 data-i18n="docs.features.title">Features</h2>
         <ul>
-          <li><strong>Built-in Charging Optimization screen:</strong> Replicates Pixel's Charging optimization settings (accessible via the <strong>Charging optimization</strong> card) so you can switch between <em>Limit to 80%</em>, <em>Adaptive Charging</em>, and <em>Off</em> directly inside the app.</li>
-          <li><strong>Adaptive Charging in TopUp:</strong> Choose inside the <strong>Charging optimization</strong> screen whether Adaptive Charging stays enabled during TopUp (24h) or turns off to charge straight to 100%.</li>
-          <li><strong>Quick Settings Tile:</strong> Once permissions are granted, add the <em>TopUp</em> tile directly from the app (the setup card hides automatically once added) or from the Quick Settings edit menu to start or stop TopUp from anywhere.</li>
-          <li><strong>Diagnostics:</strong> Under <em>The boring part &rarr; Permissions &amp; system</em>, use <strong>Copy diagnostic info</strong> to copy device, Android, permission, and raw setting values to the clipboard.</li>
-          <li><strong>Per-app language:</strong> Supports English (default) and Spanish via Android's per-app language settings.</li>
+          <li data-i18n-html="docs.features.li1"><strong>Built-in Charging Optimization screen:</strong> Replicates Pixel's Charging optimization settings (accessible via the <strong>Charging optimization</strong> card) so you can switch between <em>Limit to 80%</em>, <em>Adaptive Charging</em>, and <em>Off</em> directly inside the app.</li>
+          <li data-i18n-html="docs.features.li2"><strong>Adaptive Charging in TopUp:</strong> Choose inside the <strong>Charging optimization</strong> screen whether Adaptive Charging stays enabled during TopUp (24h) or turns off to charge straight to 100%.</li>
+          <li data-i18n-html="docs.features.li3"><strong>Quick Settings Tile:</strong> Once permissions are granted, add the <em>TopUp</em> tile directly from the app (the setup card hides automatically once added) or from the Quick Settings edit menu to start or stop TopUp from anywhere.</li>
+          <li data-i18n-html="docs.features.li4"><strong>Diagnostics:</strong> Under <em>The boring stuff &rarr; Permissions &amp; system</em>, use <strong>Copy diagnostic info</strong> to copy device, Android, permission, and raw setting values to the clipboard.</li>
+          <li data-i18n="docs.features.li5"><strong>Per-app language:</strong> Supports English (default) and Spanish via Android's per-app language settings.</li>
         </ul>
       </section>
 
       <section id="troubleshooting">
-        <h2>Troubleshooting</h2>
+        <h2 data-i18n="docs.trouble.title">Troubleshooting</h2>
         <ul>
-          <li><strong>"80% limit disabled" shown in the app:</strong> TopUp Battery only enables TopUp (24h) when <strong>Limit to 80%</strong> is active. Tap <strong>Open charging optimization</strong> (or the <strong>Charging optimization</strong> card) to select <strong>Limit to 80%</strong> inside the app.</li>
-          <li><strong>Welcome screen reappears:</strong> If <code>WRITE_SECURE_SETTINGS</code> is revoked, TopUp Battery detects it on launch/resume, clears any pending timer, and shows the welcome notice again.</li>
-          <li><strong>Future Android updates:</strong> Because this relies on internal system keys, a future Android update from Google could change or restrict their behavior.</li>
+          <li data-i18n-html="docs.trouble.li1"><strong>"80% limit disabled" shown in the app:</strong> TopUp Battery only enables TopUp (24h) when <strong>Limit to 80%</strong> is active. Tap <strong>Open charging optimization</strong> (or the <strong>Charging optimization</strong> card) to select <strong>Limit to 80%</strong> inside the app.</li>
+          <li data-i18n-html="docs.trouble.li2"><strong>Welcome screen reappears:</strong> If <code>WRITE_SECURE_SETTINGS</code> is revoked, TopUp Battery detects it on launch/resume, clears any pending timer, and shows the welcome notice again.</li>
+          <li data-i18n="docs.trouble.li3"><strong>Future Android updates:</strong> Because this relies on internal system keys, a future Android update from Google could change or restrict their behavior.</li>
         </ul>
       </section>
     </article>
   </div>
 
   <footer>
+    <p style="margin-bottom: 10px; font-weight: 600;" data-i18n="footer.boring">The boring stuff</p>
     <nav>
-      <a href="index.html">Home</a>
-      <a href="https://github.com/villena/topupbattery">GitHub</a>
-      <a href="privacy.html">Privacy Policy</a>
-      <a href="license.html">License</a>
-      <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer">Contact</a>
+      <a href="index.html" data-i18n="nav.home">Home</a>
+      <a href="https://github.com/villena/topupbattery" data-i18n="nav.github">GitHub</a>
+      <a href="privacy.html" data-i18n="nav.privacy">Privacy Policy</a>
+      <a href="license.html" data-i18n="nav.license">License</a>
+      <a href="https://forms.gle/hoSsW4EHcDJ98jiq7" target="_blank" rel="noopener noreferrer" data-i18n="nav.contact">Contact</a>
     </nav>
-    <p>TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
-    <p style="margin-top: 6px; font-size: 0.78rem;">Developed by <strong>Victor Villena</strong></p>
+    <p data-i18n="footer.disclaimer">TopUp Battery is an independent open-source tool not affiliated with Google LLC.</p>
+    <p style="margin-top: 6px; font-size: 0.78rem;" data-i18n-html="footer.developed">Made by <strong>Victor Villena</strong> (mostly)</p>
   </footer>
-  <script src="nav.js" defer></script>
+  <script src="js/nav.js" defer></script>
+  <script src="js/i18n.js" defer></script>
 </body>
 </html>

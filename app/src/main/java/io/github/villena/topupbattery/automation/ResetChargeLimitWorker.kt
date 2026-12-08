@@ -18,7 +18,7 @@ class ResetChargeLimitWorker(
 ) : CoroutineWorker(appContext, params) {
 
     override suspend fun doWork(): Result {
-        val repository = ChargeLimitRepository(applicationContext)
+        val repository = ChargeLimitRepository.getInstance(applicationContext)
 
         if (!repository.isOneTime100Active) {
             return Result.success()
@@ -29,7 +29,7 @@ class ResetChargeLimitWorker(
         }
 
         if (repository.isDeadlineExpired()) {
-            repository.cancelOneTime100Override(showToastFeedback = false)
+            repository.handleDeadlineExpired()
         }
 
         return Result.success()

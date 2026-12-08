@@ -131,6 +131,7 @@
                         android:layout_marginTop="2dp"
                         android:includeFontPadding="false"
                         android:paddingStart="1dp"
+                        android:paddingEnd="1dp"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
                         android:textFontWeight="400" />
@@ -554,7 +555,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
-                        android:text="·"
+                        android:text="@string/about_separator_dot"
                         android:textAppearance="?attr/textAppearanceBodySmall"
                         android:textColor="?attr/colorOnSurfaceVariant" />
 

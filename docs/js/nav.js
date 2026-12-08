@@ -4,49 +4,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const nav = document.querySelector('.topbar-nav');
   if (!topbar || !toggle || !nav) return;
 
-  // Inject discrete theme toggle button styling
-  const style = document.createElement('style');
-  style.textContent = `
-    .topbar {
-      gap: 14px;
-      font-family: "Google Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-    }
-    .topbar-brand { margin-right: auto; }
-    .topbar-brand img { border: 1px solid var(--border); }
-    .theme-toggle {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 34px;
-      height: 34px;
-      padding: 0;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-      flex-shrink: 0;
-    }
-    .theme-toggle:hover {
-      background: var(--surface-alt);
-      color: var(--text);
-    }
-    .theme-toggle svg {
-      width: 17px;
-      height: 17px;
-      display: block;
-    }
-    html.is-theme-transitioning,
-    html.is-theme-transitioning * {
-      transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease !important;
-    }
-  `;
-  document.head.appendChild(style);
-
   const STORAGE_KEY = 'topup-theme';
   const root = document.documentElement;
   const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+  try {
+    const urlTheme = new URLSearchParams(window.location.search).get('theme');
+    if (urlTheme === 'light' || urlTheme === 'dark') {
+      root.setAttribute('data-theme', urlTheme);
+      localStorage.setItem(STORAGE_KEY, urlTheme);
+    }
+  } catch (_) {}
 
   const getEffectiveTheme = () => {
     const explicit = root.getAttribute('data-theme');
@@ -77,6 +45,13 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         localStorage.setItem(STORAGE_KEY, next);
       } catch (_) {}
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('theme')) {
+          url.searchParams.set('theme', next);
+          window.history.replaceState(null, '', url.toString());
+        }
+      } catch (_) {}
       syncThemeButton();
     };
 
@@ -102,13 +77,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const setOpen = (open) => {
     nav.classList.toggle('is-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    const iconMenu = toggle.querySelector('.icon-menu');
-    const iconClose = toggle.querySelector('.icon-close');
-    if (iconMenu && iconClose) {
-      iconMenu.style.display = open ? 'none' : 'block';
-      iconClose.style.display = open ? 'block' : 'none';
-    }
   };
+
+  const updateTopbarScroll = () => {
+    topbar.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  window.addEventListener('scroll', updateTopbarScroll, { passive: true });
+  updateTopbarScroll();
 
   toggle.addEventListener('click', (e) => {
     e.stopPropagation();
