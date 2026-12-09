@@ -14,8 +14,8 @@
   <img src="https://img.shields.io/badge/Root-Not%20Required-0ea5e9?style=for-the-badge" height="22" alt="No Root Required" />
   <a href="https://github.com/villena/topupbattery/blob/main/LICENSE"><img src="https://img.shields.io/github/license/villena/topupbattery?style=for-the-badge&label=License" height="22" alt="License" /></a>
   <a href="https://github.com/villena/topupbattery/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/villena/topupbattery/ci.yml?style=for-the-badge&label=CI" height="22" alt="CI" /></a>
-  <a href="https://www.buymeacoffee.com/usuario"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" height="22" alt="Buy Me a Coffee" /></a>
-  <a href="https://paypal.me/usuario"><img src="https://img.shields.io/badge/PayPal-Donate-0070BA?style=for-the-badge&logo=paypal&logoColor=white" height="22" alt="PayPal Donate" /></a>
+  <a href="https://buymeacoffee.com/villena"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-Support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" height="22" alt="Buy Me a Coffee" /></a>
+  <a href="https://github.com/sponsors/villena"><img src="https://img.shields.io/badge/GitHub%20Sponsors-Support-24292F?style=for-the-badge&logo=githubsponsors&logoColor=EA4AAA" height="22" alt="GitHub Sponsors" /></a>
 </p>
 
 An independent Android utility for Google Pixel devices that lets you temporarily override the native **80% charging limit** to **100% for 24 hours**, then automatically restores your previous charging optimization setting.
@@ -86,12 +86,12 @@ TopUp Battery is an independent tool and is **not affiliated with Google LLC**. 
 If you find TopUp Battery useful, you can support its development:
 
 <p>
-  <a href="https://www.buymeacoffee.com/usuario">
+  <a href="https://buymeacoffee.com/villena">
     <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" height="36" alt="Buy Me A Coffee" />
   </a>
   &nbsp;&nbsp;
-  <a href="https://paypal.me/usuario">
-    <img src="https://img.shields.io/badge/PayPal-Donate-0070BA?style=for-the-badge&logo=paypal&logoColor=white" height="36" alt="PayPal Donate" />
+  <a href="https://github.com/sponsors/villena">
+    <img src="https://img.shields.io/badge/GitHub%20Sponsors-Support-24292F?style=for-the-badge&logo=githubsponsors&logoColor=EA4AAA" height="36" alt="GitHub Sponsors" />
   </a>
 </p>
 

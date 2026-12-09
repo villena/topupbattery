@@ -311,7 +311,8 @@ class BatteryIllustrationView @JvmOverloads constructor(
             // Empty / disabled base
             drawRect(batteryBounds, emptyPaint)
 
-        val waveAmplitude = (batteryBounds.width() * 0.045f).coerceAtLeast(2.5f)
+        val waveAmplitude = (batteryBounds.width() * 0.05f).coerceAtLeast(2.5f)
+        val maxGap = (batteryBounds.height() * 0.065f).coerceAtLeast(waveAmplitude * 1.6f)
 
         if (state == State.ONE_TIME_100 || isTransitioningTo80) {
             val baseProgress: Float
@@ -328,29 +329,25 @@ class BatteryIllustrationView @JvmOverloads constructor(
                 checkProgress = currentCheckProgress
             }
 
+            val baseTargetTop = splitY + maxGap
+
             if (topUpProgress > 0f) {
+                val isFull = topUpProgress >= 0.995f
                 val animatedTop = splitY - (splitY - batteryBounds.top) * topUpProgress
-                if (topUpProgress >= 0.995f) {
-                    canvas.drawRect(
-                        batteryBounds.left,
-                        batteryBounds.top,
-                        batteryBounds.right,
-                        splitY + waveAmplitude * 2f,
-                        fillTopUpPaint
-                    )
-                } else {
-                    buildHorizontalWaveFillPath(
-                        topY = animatedTop,
-                        bottomY = splitY + waveAmplitude * 2f,
-                        amplitude = waveAmplitude,
-                        phase = wavePhase + PI.toFloat() * 0.5f
-                    )
-                    canvas.drawPath(wavePath, fillTopUpPaint)
-                }
+                buildTopUpWaveBandPath(
+                    topY = if (isFull) batteryBounds.top else animatedTop,
+                    bottomY = splitY,
+                    topAmplitude = waveAmplitude,
+                    bottomAmplitude = waveAmplitude,
+                    topPhase = wavePhase,
+                    bottomPhase = wavePhase,
+                    flatTop = isFull
+                )
+                canvas.drawPath(wavePath, fillTopUpPaint)
             }
 
             if (baseProgress > 0f) {
-                val baseTop = batteryBounds.bottom - (batteryBounds.bottom - splitY) * baseProgress
+                val baseTop = batteryBounds.bottom - (batteryBounds.bottom - baseTargetTop) * baseProgress
                 buildHorizontalWaveFillPath(
                     topY = baseTop,
                     bottomY = batteryBounds.bottom,
@@ -365,7 +362,7 @@ class BatteryIllustrationView @JvmOverloads constructor(
             }
         } else if (state == State.LIMIT_80) {
             buildHorizontalWaveFillPath(
-                topY = splitY,
+                topY = splitY + maxGap,
                 bottomY = batteryBounds.bottom,
                 amplitude = waveAmplitude,
                 phase = wavePhase
@@ -405,7 +402,7 @@ class BatteryIllustrationView @JvmOverloads constructor(
 
         currentTopUpProgress = when {
             elapsed < tTopUpStart -> 0f
-            elapsed < tFullStart -> ((elapsed - tTopUpStart) / fillTopUpMs).coerceIn(0f, 1f)
+            elapsed < tFullStart -> easeInOut((elapsed - tTopUpStart) / fillTopUpMs)
             elapsed < tDrainTopUpStart -> 1f
             elapsed < tDrainBaseStart -> (1f - (elapsed - tDrainTopUpStart) / drainTopUpMs).coerceIn(0f, 1f)
             else -> 0f
@@ -426,20 +423,80 @@ class BatteryIllustrationView @JvmOverloads constructor(
         phase: Float
     ) {
         wavePath.reset()
-        val left = batteryBounds.left
-        val right = batteryBounds.right
         val width = batteryBounds.width()
-        val cycles = 1.6f
-        val steps = 24
+        val normPhase = ((phase / (2f * PI.toFloat())) % 1f + 1f) % 1f
+        val startX = batteryBounds.left - normPhase * width
 
-        wavePath.moveTo(left, bottomY)
-        for (i in 0..steps) {
-            val frac = i.toFloat() / steps
-            val x = left + width * frac
-            val waveOffset = amplitude * sin(frac * cycles * 2f * PI.toFloat() + phase)
-            wavePath.lineTo(x, topY + waveOffset)
+        wavePath.moveTo(startX, bottomY)
+        wavePath.lineTo(startX, topY)
+        for (rep in 0..1) {
+            val x0 = startX + rep * width
+            wavePath.cubicTo(
+                x0 + width * 0.125f, topY - amplitude,
+                x0 + width * 0.375f, topY - amplitude,
+                x0 + width * 0.5f, topY
+            )
+            wavePath.cubicTo(
+                x0 + width * 0.625f, topY + amplitude,
+                x0 + width * 0.875f, topY + amplitude,
+                x0 + width, topY
+            )
         }
-        wavePath.lineTo(right, bottomY)
+        wavePath.lineTo(startX + 2f * width, bottomY)
+        wavePath.close()
+    }
+
+    private fun buildTopUpWaveBandPath(
+        topY: Float,
+        bottomY: Float,
+        topAmplitude: Float,
+        bottomAmplitude: Float,
+        topPhase: Float,
+        bottomPhase: Float,
+        flatTop: Boolean
+    ) {
+        wavePath.reset()
+        val width = batteryBounds.width()
+        val normTop = ((topPhase / (2f * PI.toFloat())) % 1f + 1f) % 1f
+        val startXTop = batteryBounds.left - normTop * width
+        val normBottom = ((bottomPhase / (2f * PI.toFloat())) % 1f + 1f) % 1f
+        val startXBottom = batteryBounds.left - normBottom * width
+
+        if (flatTop) {
+            wavePath.moveTo(batteryBounds.left, topY)
+            wavePath.lineTo(startXBottom + 2f * width, topY)
+        } else {
+            wavePath.moveTo(startXTop, topY)
+            for (rep in 0..1) {
+                val x0 = startXTop + rep * width
+                wavePath.cubicTo(
+                    x0 + width * 0.125f, topY - topAmplitude,
+                    x0 + width * 0.375f, topY - topAmplitude,
+                    x0 + width * 0.5f, topY
+                )
+                wavePath.cubicTo(
+                    x0 + width * 0.625f, topY + topAmplitude,
+                    x0 + width * 0.875f, topY + topAmplitude,
+                    x0 + width, topY
+                )
+            }
+            wavePath.lineTo(startXBottom + 2f * width, topY)
+        }
+
+        wavePath.lineTo(startXBottom + 2f * width, bottomY)
+        for (rep in 1 downTo 0) {
+            val x0 = startXBottom + rep * width
+            wavePath.cubicTo(
+                x0 + width * 0.875f, bottomY + bottomAmplitude,
+                x0 + width * 0.625f, bottomY + bottomAmplitude,
+                x0 + width * 0.5f, bottomY
+            )
+            wavePath.cubicTo(
+                x0 + width * 0.375f, bottomY - bottomAmplitude,
+                x0 + width * 0.125f, bottomY - bottomAmplitude,
+                x0, bottomY
+            )
+        }
         wavePath.close()
     }
 

@@ -92,7 +92,7 @@
 
     <!-- About / Legal -->
     <string name="about_card_title">The boring stuff</string>
-    <string name="about_app_version_prefix">TopUp Battery · v%1$s · </string>
+    <string name="about_app_version_prefix">TopUp Battery\nv%1$s</string>
     <string name="about_github_label">GitHub</string>
     <string name="about_website_label">Website</string>
     <string name="about_disclaimer">TopUp Battery is an independent tool not affiliated with Google LLC. Use it at your own risk; the developer is not responsible for any changes in system or battery behavior.</string>

@@ -1017,9 +1017,19 @@ details.faq-item.is-open .faq-answer {
   color: #ffffff;
 }
 
+.support-btn.sponsors {
+  background: #24292f;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.support-btn.sponsors svg {
+  color: #ea4aaa;
+}
+
 @media (max-width: 520px) {
   .support-actions {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 10px;
   }
 

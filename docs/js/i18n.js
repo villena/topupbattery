@@ -109,6 +109,7 @@
       'index.support.title': 'Like the app? Top up the dev.',
       'index.support.desc': 'Made for fun, kept free, and powered by questionable amounts of coffee. If you find it useful, any donation is greatly appreciated.*',
       'index.support.paypal': 'Top up via PayPal',
+      'index.support.sponsors': 'GitHub Sponsors',
       'index.support.note': '* No pressure, the app works the exact same way if you keep your money.',
 
       // Guide page
@@ -292,6 +293,7 @@
       'index.support.title': '¿Te gusta la app? Invítame a un café.',
       'index.support.desc': 'Hecha por diversión, gratis para siempre y a base de cantidades cuestionables de café. Si te resulta útil, cualquier donación se agradece enormemente.*',
       'index.support.paypal': 'Donar con PayPal',
+      'index.support.sponsors': 'GitHub Sponsors',
       'index.support.note': '* Sin compromiso, la app funciona exactamente igual si te quedas tu dinero.',
 
       // Guide page

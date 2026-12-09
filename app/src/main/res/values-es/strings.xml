@@ -91,7 +91,7 @@
 
     <!-- La parte aburrida -->
     <string name="about_card_title">La parte aburrida</string>
-    <string name="about_app_version_prefix">TopUp Battery · v%1$s · </string>
+    <string name="about_app_version_prefix">TopUp Battery\nv%1$s</string>
     <string name="about_github_label">GitHub</string>
     <string name="about_website_label">Web</string>
     <string name="about_disclaimer">TopUp Battery es una herramienta independiente no afiliada a Google LLC. Úsala bajo tu propia responsabilidad; el desarrollador no se hace responsable de posibles cambios en el comportamiento del sistema o la batería.</string>

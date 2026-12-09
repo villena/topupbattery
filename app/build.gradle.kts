@@ -49,6 +49,9 @@ android {
     val isCiBuild = System.getenv("CI")?.toBoolean() == true
 
     buildTypes {
+        debug {
+            versionNameSuffix = "-dev"
+        }
         release {
             if (!isCiBuild) {
                 versionNameSuffix = "-dev"
