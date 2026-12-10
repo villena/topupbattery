@@ -30,8 +30,8 @@ android {
         applicationId = "io.github.villena.topupbattery"
         minSdk = 35
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.1.0-beta05"
+        versionCode = 6
+        versionName = "0.1.0-beta06"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
